@@ -36,6 +36,7 @@
 
 ## Herdr 代理協作
 
+- 本專案使用 `task-team`（團隊工具）的組態為根目錄 [`team.config.json`](team.config.json)。未另指定時優先使用此檔，不以 `tooling/team/config/team.example.json` 範例取代；操作方式見 [`團隊工具說明`](tooling/skills/task-team/README.md)。
 - 使用者允許有需要時在其指定的 Space／Tab 新增 Claude 支援；本次為 Personal／Saintber Forge - 重定義。保持目前工作目錄與使用者焦點，不動既有視窗的未送出草稿。
 - 開啟新 pane 時，先設定能辨識工作目的與模型的標題，例如「Intent 文件審閱（Sonnet）」。
 - 委派時明確要求代理完成後主動回報主代理，附摘要、結果位置與待決事項；只給任務及回報所需的工具權限。沒有通知工具時使用等待工具接收完成狀態，避免頻繁讀取畫面；超時或疑似停滯時才主動檢查。
