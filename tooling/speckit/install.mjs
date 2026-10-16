@@ -74,7 +74,7 @@ function main() {
 
   if (a.dryRun) return;
 
-  // 驗證：每個代理都拿到三個指令；預設已還原；沒有被修改的受管理檔案
+  // 驗證：每個代理都拿到兩個指令（context、adopt；archive 已更名為 saintber-archive，由技能安裝器負責）；預設已還原；沒有被修改的受管理檔案
   const after = readJson(stateFile);
   if ((after.default_integration || after.integration) !== originalDefault) {
     throw new Error(`預設整合沒有還原（目前：${after.default_integration}）`);
@@ -94,9 +94,9 @@ function main() {
       console.log(`  ${agent}：未知的技能目錄，請手動確認`);
       continue;
     }
-    const got = ["context", "adopt", "archive"].filter((c) => fs.existsSync(path.join(a.projectDir, dir, `speckit-hub-${c}`, "SKILL.md")));
-    console.log(`  ${agent}（${dir}）：${got.length}/3 個指令${got.length === 3 ? "" : "  ← 缺少！"}`);
-    if (got.length !== 3) process.exitCode = 1;
+    const got = ["context", "adopt"].filter((c) => fs.existsSync(path.join(a.projectDir, dir, `speckit-hub-${c}`, "SKILL.md")));
+    console.log(`  ${agent}（${dir}）：${got.length}/2 個指令${got.length === 2 ? "" : "  ← 缺少！"}`);
+    if (got.length !== 2) process.exitCode = 1;
   }
 }
 

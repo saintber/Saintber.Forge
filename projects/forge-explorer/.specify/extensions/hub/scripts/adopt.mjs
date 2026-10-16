@@ -22,59 +22,12 @@ import { pathChangeState, GitError, repoRoot } from "./lib/git.mjs";
 import { parseDelta, applyDelta, appendChangeLog, validateSpec, deltaSummaryIds, deltaSnapshot } from "./lib/requirements.mjs";
 import { assertChangeId, assertCapabilityId, within, safeRemove, assertNoLinks, SafetyError } from "./lib/safety.mjs";
 import { upsertIndexRow } from "./lib/spec-index.mjs";
+import { AdoptError, field, readWorkPackage, verificationPassed } from "./lib/workpackage.mjs";
 
-export class AdoptError extends Error {
-  constructor(message, code, details) {
-    super(message);
-    this.name = "AdoptError";
-    this.code = code;
-    this.details = details;
-  }
-}
+export { AdoptError, field, readWorkPackage, verificationPassed };
 
 const read = (p) => fs.readFileSync(p, "utf8");
 const lf = (t) => t.replace(/\r\n/g, "\n");
-
-/** 讀取工作包 spec.md 開頭的 **欄位**。 */
-export function field(spec, name) {
-  const m = new RegExp(`^\\*\\*${name}\\*\\*\\s*[:：]\\s*(.+)$`, "mi").exec(spec);
-  return m ? m[1].trim() : null;
-}
-
-/** 讀取工作包。change 先驗證格式，再組路徑。 */
-export function readWorkPackage(projectRoot, change) {
-  assertChangeId(change);
-  const dir = within(projectRoot, "specs", change);
-  if (!fs.existsSync(dir)) throw new AdoptError(`找不到工作包：specs/${change}`, "NO_CHANGE");
-  const specPath = within(projectRoot, "specs", change, "spec.md");
-  if (!fs.existsSync(specPath)) throw new AdoptError(`工作包沒有 spec.md：specs/${change}`, "NO_SPEC");
-  const spec = read(specPath);
-  const status = (field(spec, "Status") || "").split(/[\s（(]/)[0].toLowerCase();
-  const baselineRaw = field(spec, "Baseline");
-  const baseline = baselineRaw ? (/[0-9a-f]{7,40}/i.exec(baselineRaw) || [null])[0] : null;
-  const owner = (field(spec, "Owner") || "").replace(/`/g, "").trim() || null;
-  const capsRaw = field(spec, "Affected Capabilities");
-  const capabilities = capsRaw
-    ? capsRaw.split(/[,，、\s]+/).map((s) => s.replace(/`/g, "").trim()).filter(Boolean)
-    : [];
-  return { dir, specPath, spec, status, baseline, owner, capabilities };
-}
-
-/** verification.md 的 Final Status 必須是 Done（取「## Final Status」到下一個 ## 之間）。 */
-export function verificationPassed(dir) {
-  const p = path.join(dir, "verification.md");
-  if (!fs.existsSync(p)) return { ok: false, reason: "沒有 verification.md" };
-  const lines = lf(read(p)).split("\n");
-  const at = lines.findIndex((l) => /^##\s*Final Status\s*$/.test(l));
-  if (at < 0) return { ok: false, reason: "verification.md 沒有 ## Final Status" };
-  let end = lines.length;
-  for (let i = at + 1; i < lines.length; i++) if (/^##\s/.test(lines[i])) { end = i; break; }
-  const section = lines.slice(at + 1, end).join("\n");
-  // 只看第一個項目：「- Done」才算通過；Not Done / Blocked 一律不通過
-  const first = (/^\s*-\s*(.+)$/m.exec(section) || [])[1] || "";
-  if (/^\**\s*Done\b/i.test(first) && !/Not\s+Done/i.test(first)) return { ok: true };
-  return { ok: false, reason: `Final Status 不是 Done（目前：${first.trim() || "空白"}）` };
-}
 
 function title(spec) {
   const m = /^#\s+(?:Feature Specification:\s*)?(.+)$/m.exec(spec);

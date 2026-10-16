@@ -23,7 +23,7 @@
 | 需求規格 | 不使用 | `speckit-hub-context`、`speckit-specify`、`speckit-clarify` | 不用 Spec Kit；若需要規格整理，由人或 AI 依治理處理 |
 | 技術設計（`plan.md`、`tasks.md`） | 不使用 | `speckit-plan`、`speckit-tasks`、`speckit-analyze` | 不用 Spec Kit；技術方案寫在設計稿 |
 | 實作與驗證 | 不使用 | `speckit-implement` | 不用 Spec Kit；依設計稿實作與驗證 |
-| 採納與封存 | 不使用；轉換紀錄在建立或承接 change 時依手冊 §11 記錄，不由本指令執行，收尾只更新追溯位置 | `speckit-hub-adopt`、`speckit-hub-archive`（有已知限制） | 依 POL-SPEC-001 R9a 手動採納 |
+| 採納與封存 | 不使用；轉換紀錄在建立或承接 change 時依手冊 §11 記錄，不由本指令執行，收尾只更新追溯位置 | `speckit-hub-adopt`（有已知限制）、`saintber-archive`（原 `speckit-hub-archive`，已更名） | 依 POL-SPEC-001 R9a 手動採納 |
 
 - A 可以不用 Spec Kit，不要變成強制；C 的方向稿拆成多個 A 或 B。
 - Claude Code 用 `/speckit-…`，Codex 用 `$speckit-…`（連字號）。**Gemini 只保證 `saintber-design` 的 TOML 入口已安裝**；本 repo 的 Spec Kit 整合目前只有 Claude 與 Codex，不要假設 Gemini 能執行 `speckit-*`。

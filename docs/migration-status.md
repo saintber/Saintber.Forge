@@ -33,7 +33,7 @@
 ### Spec Kit 與擴充
 
 - Codex 獨立執行 `node tooling/speckit/extension/tests/run-all.mjs all`：**88 通過、0 失敗、0 略過**（單元 20、整合 68）。涵蓋路徑／ID、內容保留、多 capability、Git 基線、失敗回復與封存完整性。
-- 以 `node tooling/speckit/install.mjs --project-dir <project>` 分別同步 Hub、forge-explorer：每邊 Claude／Codex 各 **3/3** 個指令；預設整合還原為 `claude`；**modified 0、missing 0**。
+- 以 `node tooling/speckit/install.mjs --project-dir <project>` 分別同步 Hub、forge-explorer：每邊 Claude／Codex 原為 **3/3** 個指令（`saintber-archive` 更名後為 **2/2**：context、adopt；archive 見下方更名說明）；預設整合還原為 `claude`；**modified 0、missing 0**。
 - 兩代理在隔離副本做過 S2 產出隔離、S3 無效專案、SA standalone 解析，checker 全部 PASS；Codex S2 有終端失敗後用檔案工具等效建立的差異。**不證明**原生 specify／plan／hooks／編號或 adopt／archive 的完整代理流程。
 - standalone 只驗證解析與產出隔離，**不證明**治理內化、distribution 快照或完整遷出。
 - Claude 本輪隔離變異測試 7 項中 6 項被抓到；archive 寫入後的完整性檢查有重複防線，不能宣稱它被獨立驗證。adopt 最後的回復修正有回歸測試，未再做變異。
@@ -51,7 +51,8 @@
 | G-PC：自動 Policy Check | 未完成；目前依適用 Policy 由人／代理檢查，先前 preset 試驗不採用 |
 | G-NUM：原生編號接軌與碰撞保護 | 未完成；context 只計算活動＋封存編號，不強制原生流程使用或預留 |
 | 原生階段的上下文、Policy 載入與讀取紀錄自動化 | 未完成 |
-| adopt／archive 與原生流程的完整雙代理驗收 | 未驗證 |
+| adopt／`saintber-archive` 與原生流程的完整雙代理驗收 | 未驗證 |
+| `speckit-hub-archive` 更名為 `saintber-archive` | 已實作並重裝 Hub／forge-explorer，舊入口已移除，**需重新安裝**才會看到變更；驗證與未驗證項目見 [交付驗證](proposals/saintber-archive-delivery/verification.md)。ADR-0006 仍 Proposed，技能存在不代表治理採納 |
 | 舊 Change Log／封存格式相容、並行鎖與崩潰復原 | 尚未討論完整方案；不能宣稱原子交易 |
 | standalone 治理內化、擴充分發與遷出演練 | 未完成 |
 

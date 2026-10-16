@@ -97,7 +97,7 @@ Intent **不是**規格書、實作說明或 Release Note。進入 specify 前�
 取消或被取代：直接 archive（cancelled / superseded），不 adopt
 ```
 
-對應的工作階段：specify、clarify 是需求規格；plan、tasks、analyze 是技術設計；implement、verify 是實作與驗證；adopt、archive 是採納與封存（[開發流程 §10](development-workflows.md#10-工作階段與溝通用詞)）。
+對應的工作階段：specify、clarify 是需求規格；plan、tasks、analyze 是技術設計；implement、verify 是實作與驗證；adopt 與 `saintber-archive` 是採納與封存（[開發流程 §10](development-workflows.md#10-工作階段與溝通用詞)）。
 
 完整規則（驗證關卡、基線衝突、套用失敗的處理、不覆蓋與可重試）見 [`採納時的設計（快照）`](../architecture/decisions/0001-attachments/design-2026-10-adopted.md) §12。
 
@@ -110,9 +110,9 @@ Intent **不是**規格書、實作說明或 Release Note。進入 specify 前�
 | `speckit-constitution`、`specify`、`clarify`、`plan`、`tasks`、`analyze`、`implement`、`checklist`、`taskstoissues`、`converge` | ✅ 上游 Spec Kit v1.1.0（CLI 產生，不手改） |
 | `speckit-hub-context` | ✅ 已安裝（hub 擴充）：解析目標專案、模式，並列出要讀的憲章與 Policy 索引；目標無效時報錯，**不建立任何檔案**、不退回 Hub |
 | `speckit-hub-adopt` | ✅ 已實作並完成必要安全修正：已驗證的工作包合併進有效規格；基線檢查（committed / staged / 未提交 / 新建）、暫存區、套用前再檢查；失敗只回復觸及的檔案，**目標被別人改過則保留新內容**並回報；**不 stage、不 commit** |
-| `speckit-hub-archive` | ✅ 已實作並完成必要安全修正：adopted / cancelled / superseded；可重試（以 Manifest 驗完整快照與身份）、不覆蓋、失敗回復不覆蓋並行新增 |
+| ~~`speckit-hub-archive`~~ → `saintber-archive` | 已更名並移出 Spec Kit 擴充（不再屬 hub 擴充；舊入口已移除，需重新安裝）。封存腳本（adopted / cancelled / superseded；可重試、以 Manifest 驗完整快照與身份、不覆蓋、失敗回復不覆蓋並行新增）隨 `saintber-archive` 技能安裝，行為不變；另提供唯讀 `check.mjs`，並支援不用 Spec Kit 的 A 稿件。與 adopt 的銜接：已採納（`adoptionState` 通過）就直接封存、不重 adopt；未採納先 `speckit-hub-adopt`。見 [`tooling/skills/saintber-archive/README.md`](../../tooling/skills/saintber-archive/README.md) |
 
-> adopt 與 archive 目前要求工作包有嚴格的 `## Delta` 格式與 `**Affected Capabilities**`（見 `tooling/speckit/README.md`「尚未經使用者確認的實作選擇」）。**這是實作選擇，不是已定案的需求**；原生 Spec Kit 不會直接產出這個格式。
+> adopt 與封存腳本目前要求工作包有嚴格的 `## Delta` 格式與 `**Affected Capabilities**`（見 `tooling/speckit/README.md`「尚未經使用者確認的實作選擇」）。**這是實作選擇，不是已定案的需求**；原生 Spec Kit 不會直接產出這個格式。
 
 - 指令名稱是 `speckit.hub.*`（技能名 `speckit-hub-*`），不是設計快照寫的 `speckit.context` 等簡寫：上游要求擴充指令必須是 `speckit.<擴充>.<指令>`。見 `specs/001-stage1-speckit-extension/plan.md` 的偏離紀錄。
 - 邏輯在 `tooling/speckit/extension/scripts/`（Node），有自動化測試（`node tooling/speckit/extension/tests/run-all.mjs [unit|integration|all]`；單元測試不碰檔案系統與 git，整合測試在暫存 repo 執行；2026-10-07 本輪實測 88 項通過）。

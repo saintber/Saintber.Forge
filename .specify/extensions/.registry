@@ -4,23 +4,21 @@
     "hub": {
       "version": "0.1.0",
       "source": "local",
-      "manifest_hash": "sha256:15687c9c1f1ea45ac4f242d095c7dc29e3ade0b2f24ed8475b01659f989dade0",
+      "manifest_hash": "sha256:86d6ef979653784d876d5efa1089f3d3aac50aee90c4109a8381b4457705443a",
       "enabled": true,
       "priority": 10,
       "registered_commands": {
         "codex": [
           "speckit.hub.context",
-          "speckit.hub.adopt",
-          "speckit.hub.archive"
+          "speckit.hub.adopt"
         ],
         "claude": [
           "speckit.hub.context",
-          "speckit.hub.adopt",
-          "speckit.hub.archive"
+          "speckit.hub.adopt"
         ]
       },
       "registered_skills": [],
-      "installed_at": "2026-10-07T02:37:30.593289+00:00"
+      "installed_at": "2026-10-16T08:00:11.904337+00:00"
     }
   }
 }

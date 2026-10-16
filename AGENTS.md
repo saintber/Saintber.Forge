@@ -27,10 +27,11 @@
   - Hub：憲章 `.specify/memory/constitution.md`，**Active（v1.0.0，2026-10-06 由使用者批准）**；Policy 在 `docs/governance/policy/`（八份已撰寫，適用範圍與後續項目見索引）。
   - forge-explorer：憲章 `projects/forge-explorer/.specify/memory/constitution.md`，**Active v1.1.0（2026-10-07 修訂）**；Policy 在其 `docs/governance/policy/`。
 
-## Hub 擴充指令（context、adopt、archive）
+## Hub 擴充指令（context、adopt）與 saintber-archive
 
 - 使用 Spec Kit 流程時，先執行 `speckit-hub-context`（可帶專案 ID），確認目標專案與模式，並讀它列出的憲章與 Policy 索引。**它報錯時就停止**，不要改用別的專案或 Hub 根目錄。直接開發的工作自行確認同樣的目標與適用治理，不必為此啟動 Spec Kit。
-- `speckit-hub-adopt`／`speckit-hub-archive` 已有實作，但完整設計與格式仍待確認，見 [`擴充設計稿`](docs/proposals/speckit-extension-design.md)。使用這些腳本時，被拒絕就照錯誤處理，**不要手動改有效規格來繞過**；它們只處理 `specs/<NNN-name>/` 工作包；直接開發影響有效規格時，依 POL-SPEC-001 R9a 手動採納並留下紀錄。
+- `speckit-hub-adopt` 已有實作，但完整設計與格式仍待確認，見 [`擴充設計稿`](docs/proposals/speckit-extension-design.md)。使用這個腳本時，被拒絕就照錯誤處理，**不要手動改有效規格來繞過**；它只處理 `specs/<NNN-name>/` 工作包；直接開發影響有效規格時，依 POL-SPEC-001 R9a 手動採納並留下紀錄。
+- **採納與封存的收尾用 `saintber-archive`**（與 `saintber-intent`、`saintber-design` 同級，不限 Spec Kit；Claude `/saintber-archive`、Codex `$saintber-archive`；說明見 [`tooling/skills/saintber-archive/README.md`](tooling/skills/saintber-archive/README.md)）：A 稿件（直接開發）與 B 工作包都適用，把已實作範圍標為「已發行」（可部分發行），B 另呼叫封存腳本。它由 `tooling/skills/saintber-archive/install.mjs` 安裝，不經 `extension.yml`。**原 `speckit-hub-archive` 已更名為 `saintber-archive`，舊入口已移除，需重新安裝。** 技能存在不代表治理採納：ADR-0006 仍是 Proposed。
 - 這些指令都**不會自行** stage 或 commit；提交由另外取得使用者授權的提交流程處理。
 - 已知限制（plan 的 Policy Check、編號掃描）見 `docs/developer-guide/speckit-workflow.md` 的「已知限制」。
 

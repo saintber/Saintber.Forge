@@ -21,8 +21,8 @@
 | 需要 `.specify/` 嗎 | **不需要** | 需要（目標專案自己的） | 撰寫方向文件時不需要；之後的每個 B 需要 |
 | 實作基準 | 審閱過的 proposal（含本次範圍） | 審查後的工作包 `specs/<NNN-name>/` 的 spec、plan、tasks | 不直接作為實作基準；每個 change 重新界定範圍 |
 | 驗證紀錄 | proposal 的「驗證紀錄」一節，或 `<topic>/verification.md`；含開始時的 baseline-commit | `specs/<NNN-name>/verification.md` | 各個 change 自己的紀錄 |
-| 影響有效規格時 | 驗證後依 POL-SPEC-001 手動更新有效規格與 Change Log，Archive 欄指向該 proposal | 驗證後 adopt、archive（擴充指令或依 Policy 手動） | 各 change 依 capability 分別採納 |
-| 收尾 | proposal 標為已實作並結案，連到提交；更新描述性文件 | 封存到 `archive/changes/<NNN-name>/` | 方向文件持續作為草稿；roadmap 未來項不是已批准實作 |
+| 影響有效規格時 | 驗證後依 POL-SPEC-001 手動更新有效規格與 Change Log，Archive 欄指向該 proposal | 驗證後 adopt（`speckit-hub-adopt` 或依 Policy 手動）、archive（`saintber-archive`） | 各 change 依 capability 分別採納 |
+| 收尾 | proposal 標為已實作並結案（或部分已發行），連到提交；更新描述性文件；可用 `saintber-archive`（§12.6） | 封存到 `archive/changes/<NNN-name>/`；來源稿標已發行（`saintber-archive`） | 方向文件持續作為草稿；roadmap 未來項不是已批准實作 |
 
 > 有效規格的正本只有一份：`docs/specifications/<capability>/spec.md`。proposal、intent、工作包都不是現況。
 
@@ -31,11 +31,13 @@
 每份 proposal（以及 product-direction 文件）開頭都要寫清楚四件事，避免把核准的方向寫成已交付：
 
 ```markdown
-- 狀態：草稿 / 審閱中 / 已確認（本次實作基準）/ 實作中 / 已實作（結案）/ 已轉為 change <NNN-name> / 已撤回
+- 狀態：草稿 / 審閱中 / 已確認（本次實作基準）/ 實作中 / 已實作（結案）/ 部分已發行（見發行紀錄）/ 已轉為 change <NNN-name> / 已撤回
 - 目前決策：已確定的取捨與核准來源（使用者指示、ADR、既有授權）；沒有就寫「尚無」
 - 本次範圍：這次要實作與驗證的部分
 - 尚未實作：已討論但不在本次範圍、或尚未核准的部分
 ```
+
+> **「部分已發行」與「發行紀錄」**：由 `saintber-archive`（§12.6）在實作完成並驗證後標記。`已實作（結案）`＝整份已發行（語意不變）；`部分已發行（見發行紀錄）`＝只有已實作並採納的範圍定版，其餘範圍保持原狀並可繼續演進，全部發行完成時改為 `已實作（結案）`。發行紀錄在稿末（append-only，每次標記追加一列，欄位見 `saintber-archive` 的 SKILL）。「已發行」是實作完成的定版：不是語意版本號、不是 release 號，也不等同轉換或凍結。
 
 **效力**
 
@@ -122,11 +124,11 @@ flowchart TB
    - **安全套用**（POL-SPEC-001 R7 的原則同樣適用）：先在暫存位置產生完整結果並檢查 ID、連結與目標；套用前再檢查一次基線；失敗時只回復本次觸及的檔案，不清理其他變更，不自行 stage 或 commit。暫存位置可以用系統暫存目錄，**不需要為此初始化 Spec Kit**。
    - **內容**：穩定 requirement ID、不重複、不重用；Change Log 新增一列，**Archive 欄填該 proposal 的路徑**。
    - **採納紀錄**：在 proposal 的「採納紀錄」寫下驗證依據（連到驗證紀錄）、baseline、capability、新增／修改／移除的 requirement ID 與 Change Log 列。
-7. **收尾**：proposal 狀態改為「已實作（結案）」，連到提交；更新描述性文件（架構、手冊、CHANGELOG）。結案後的設計、驗證與採納紀錄不改寫（§2）。
+7. **收尾**：以 `saintber-archive`（§12.6）或手動，把已實作範圍標為「已發行」：整份改為「已實作（結案）」，只完成一部分則逐範圍標記並改為「部分已發行（見發行紀錄）」，在稿末追加「發行紀錄」，連到提交（未提交寫 `pending`）；更新描述性文件（架構、手冊、CHANGELOG）。**先採納、後標記**：有效規格尚未更新或被拒絕時，稿件狀態與發行紀錄都不改。實作偏離設計稿時（違背或設計外內容），先提醒使用者並由使用者選擇處置。結案後的設計、驗證與採納紀錄不改寫（§2）。
 
 **階段對映**（§10）：步驟 1–2 是需求分析與方案探索（需求與驗收通常併在設計稿的「本次範圍」與「驗收方式」，即需求規格）；步驟 3 與設計稿的技術方案是技術設計；步驟 4–5 是實作與驗證；步驟 6–7 是採納與封存。
 
-> **不冒充自動化**：`speckit-hub-adopt`／`archive` 只處理 `specs/<NNN-name>/` 工作包，**不處理** proposal。直接開發的採納是依 Policy 手動執行並留下紀錄；proposal 留在原處作為歷史，不移到 `archive/changes/`。
+> **不冒充自動化**：`speckit-hub-adopt` 只處理 `specs/<NNN-name>/` 工作包，**不處理** proposal。直接開發的採納是依 Policy 手動執行並留下紀錄（技能不自行改有效規格）；`saintber-archive` 只在採納完成後標記稿件的發行狀態並提醒偏離，不替代採納。proposal 留在原處作為歷史，不移到 `archive/changes/`。
 
 ### 4.3 已有適用設計的小修正
 
@@ -198,7 +200,7 @@ flowchart LR
 7. **specify**：在**目標專案目錄內**呼叫 Claude `/speckit-specify`、Codex `$speckit-specify`，在訊息中指定實際存在的正式 intent（沒有就指定探索稿／需求來源，並寫明範圍與驗收）與要讀的有效規格（範例見 [Spec Kit 工作流程 §5](speckit-workflow.md#5-呼叫指令時要提供的上下文手動)）。產出的 spec 是**候選規格**，不是現況。
 8. **plan / tasks / analyze**：技術細節在 plan，不寫進 intent 或 spec；任務拆分在 `tasks.md`。
 9. **implement / verify**：驗證紀錄在 `specs/<NNN-name>/verification.md`（POL-DOD-001 R7）。
-10. **adopt / archive**：依 POL-SPEC-001。可用 `speckit-hub-adopt`／`speckit-hub-archive`（目前要求的嚴格 Delta 格式尚未經使用者定案，見 [Spec Kit 工作流程](speckit-workflow.md)），或依 Policy 手動執行。被拒絕就照錯誤處理，不手動改有效規格繞過。
+10. **adopt / archive**：依 POL-SPEC-001。採納可用 `speckit-hub-adopt`（目前要求的嚴格 Delta 格式尚未經使用者定案，見 [Spec Kit 工作流程](speckit-workflow.md)）或依 Policy 手動；封存用 `saintber-archive`（原 `speckit-hub-archive`，已更名，§12.6）：已採納就直接封存、不重 adopt，並在來源稿標記已發行。被拒絕就照錯誤處理，不手動改有效規格繞過。
 11. **探索文件的去向**：proposal 留在原處，在它的「轉換紀錄」追加一列（§11），狀態改為「已轉為 change `<NNN-name>`」並連到 intent；不再在 proposal 繼續寫本次需求，避免兩份正本。**封存時**（工作包與**實際存在的**正式 inputs 移到 `archive/changes/<NNN-name>/`；沒有 `docs/intent/<NNN-name>/` 時就沒有 `inputs/`），把 proposal 的連結改指向 `archive/changes/<NNN-name>/inputs/intent.md`（如果有）、`work/`，或採納後的現行有效規格；這是導覽 metadata 的更新，不改寫 proposal 的內容。
 
 **階段對映**（§10）：步驟 1 是需求分析與方案探索（選用）；步驟 2–7 是需求規格；步驟 8 是技術設計（plan、tasks、analyze）；步驟 9 是實作與驗證；步驟 10–11 是採納與封存。
@@ -267,7 +269,7 @@ flowchart TB
 
 ## 9. 現況與限制
 
-- `speckit-hub-context`、`adopt`、`archive` 已實作，但完整設計與格式仍待確認；自動 Policy Check（G-PC）與原生編號接軌（G-NUM）尚未完成。見 [Spec Kit 工作流程](speckit-workflow.md) 的已知限制。
+- `speckit-hub-context`、`adopt` 已實作，`archive` 已更名為 `saintber-archive`（§12.6）；adopt 的完整設計與格式仍待確認；自動 Policy Check（G-PC）與原生編號接軌（G-NUM）尚未完成。見 [Spec Kit 工作流程](speckit-workflow.md) 的已知限制。
 - 直接開發的採納沒有自動化工具，依 POL-SPEC-001 手動執行。
 - 本文描述流程與目錄，不代表任何產品功能已實作。
 
@@ -305,7 +307,7 @@ flowchart LR
 | **需求規格** | 確立本次正式的需求、範圍與驗收 | B：工作包的候選 `spec.md`（specify、clarify），可引用正式 Intent（選用）。A：通常不另建文件，寫在適用的設計稿「本次範圍」與「驗收方式」 | A 可不另建文件，但行為與驗收仍須清楚；B 不跳過 |
 | **技術設計** | 技術細節、計畫與任務拆分 | B：`plan.md`、`tasks.md`（analyze）。A：設計稿的技術方案 | 不省略實作依據；文件形式可以較輕 |
 | **實作與驗證** | 依設計實作並驗證 | 程式、測試、`verification.md`（POL-DOD-001 R7） | 不省略 |
-| **採納與封存** | 驗證後的採納（影響有效規格時）、文件更新、歷史保存與適用的封存 | 有效規格、Change Log、描述性文件、CHANGELOG；B：`archive/changes/<NNN-name>/`；A：結案的提案留在 `docs/proposals/` | 採納只在影響有效規格時；封存只適用工作包 |
+| **採納與封存** | 驗證後的採納（影響有效規格時）、文件更新、歷史保存與適用的封存；稿件的發行標記 | 有效規格、Change Log、描述性文件、CHANGELOG；B：`archive/changes/<NNN-name>/`；A：結案的提案留在 `docs/proposals/`；稿末的發行紀錄（`saintber-archive`） | 採納只在影響有效規格時；工作包搬移只適用 B；發行標記 A、B 都適用 |
 
 說明：
 
@@ -453,22 +455,23 @@ C 本身停留在方案探索的方向稿；拆出來的每個能力（§6.2 步
 | 需求規格 | 不使用 | `speckit-hub-context`、`speckit-specify`、`speckit-clarify` | 不用 Spec Kit；範圍與驗收寫在設計稿。若需要規格整理，由人或 AI 依治理處理，不排除其他工具 |
 | 技術設計（`plan.md`、`tasks.md`） | 不使用 | `speckit-plan`、`speckit-tasks`、`speckit-analyze`（唯讀） | 不使用 Spec Kit；技術方案寫在設計稿 |
 | 實作與驗證 | 不使用 | `speckit-implement`；驗證寫在 `verification.md` | 不使用 Spec Kit；依設計稿實作與驗證 |
-| 採納與封存 | 不使用。轉換紀錄在**建立或承接 change 時**依 §11 記錄，**不由 `saintber-design` 執行**；這個階段只更新紀錄中的追溯位置 | `speckit-hub-adopt`、`speckit-hub-archive`（有已知限制，見下） | 依 POL-SPEC-001 R9a **手動**採納；結案紀錄留在 `proposals/` |
+| 採納與封存 | 不使用。轉換紀錄在**建立或承接 change 時**依 §11 記錄，**不由 `saintber-design` 執行**；這個階段只更新紀錄中的追溯位置。實作完成後的發行標記用 `saintber-archive`（§12.6） | `speckit-hub-adopt`（有已知限制，見下）、`saintber-archive`（封存腳本與來源稿標記） | 依 POL-SPEC-001 R9a **手動**採納；`saintber-archive` 標記已發行；結案紀錄留在 `proposals/` |
 
 - 呼叫方式：Claude Code 用 `/speckit-…`，Codex 用 `$speckit-…`（連字號）。
 - **Gemini 只保證 `saintber-design`、`saintber-intent` 的 TOML 入口已安裝**。本 repo 的 Spec Kit 整合目前只有 Claude 與 Codex（`.specify/integration.json`），**沒有** Gemini 的 Spec Kit 指令，不要假設 Gemini 能執行 `speckit-*`。
 - `speckit-analyze` 是**唯讀**檢查（上游設定），不會修改檔案。
 - `speckit-hub-*` 是本 repo 的擴充，不是上游指令，各自的範圍不同：
   - `speckit-hub-context`：解析目標專案與模式，並載入該專案的治理（憲章、Policy 索引、有效規格索引）；不限於工作包，也不修改檔案。
-  - `speckit-hub-adopt`、`speckit-hub-archive`：**只處理** `specs/<NNN-name>/` 工作包，不處理 proposal（§4.2 的提醒）。
+  - `speckit-hub-adopt`：**只處理** `specs/<NNN-name>/` 工作包，不處理 proposal（§4.2 的提醒）。
+  - `archive` 已更名為 `saintber-archive`，**不再是** Spec Kit 擴充指令（§12.6）。
 - **檔名 `design.md` 不能單獨用來判斷工作階段**：既有的 `docs/proposals/` 文件可能同時有探索內容、技術設計與驗證段落。判斷階段看**位置、內容與狀態**（§10.1）。
 
 ### 12.3 A／B／C 的使用順序
 
 | 流程 | 順序 | 要不要用 Spec Kit |
 |---|---|---|
-| **A 直接開發** | （選用）需求分析（`saintber-intent`）⇄ `saintber-design` 方案探索 → 依設計稿實作與驗證（需求、驗收、技術方案須齊全）→ 手動採納（影響有效規格時）→ 結案 | **不需要，也不要變成強制**。直接開發不必初始化 `.specify/` |
-| **B 單次功能** | （選用）需求分析（`saintber-intent`）⇄ `saintber-design` 方案探索 → 確認目標與必要的初始化 → `speckit-hub-context`（報錯就停止）→（選用）整理正式 Intent → `speckit-specify`、`speckit-clarify` → `speckit-plan`、`speckit-tasks`、`speckit-analyze` → `speckit-implement` 與驗證 → adopt、archive | 需要（目標專案自己的 `.specify/`）。步驟細節與編號核對見 §5.2 |
+| **A 直接開發** | （選用）需求分析（`saintber-intent`）⇄ `saintber-design` 方案探索 → 依設計稿實作與驗證（需求、驗收、技術方案須齊全）→ 手動採納（影響有效規格時）→ 結案（可用 `saintber-archive` 標記已發行） | **不需要，也不要變成強制**。直接開發不必初始化 `.specify/` |
+| **B 單次功能** | （選用）需求分析（`saintber-intent`）⇄ `saintber-design` 方案探索 → 確認目標與必要的初始化 → `speckit-hub-context`（報錯就停止）→（選用）整理正式 Intent → `speckit-specify`、`speckit-clarify` → `speckit-plan`、`speckit-tasks`、`speckit-analyze` → `speckit-implement` 與驗證 → adopt（`speckit-hub-adopt`）、archive（`saintber-archive`） | 需要（目標專案自己的 `.specify/`）。步驟細節與編號核對見 §5.2 |
 | **C 完整 Tool 方向** | `saintber-design kind=direction` 寫方向稿（方案探索） → 拆成多個可獨立驗收的能力 → 每個能力各走 A 或 B | 方向稿本身不需要；拆出的每個 B 需要 |
 
 採納與封存的工具有已知限制：`speckit-hub-adopt`／`archive` 目前要求嚴格的 Delta 格式，格式尚未經使用者定案；自動 Policy Check（G-PC）與原生編號接軌（G-NUM）尚未完成。見 [Spec Kit 工作流程](speckit-workflow.md) 的已知限制。直接開發的採納沒有自動化工具。
@@ -497,3 +500,17 @@ C 本身停留在方案探索的方向稿；拆出來的每個能力（§6.2 步
 - **範圍**：只動需求分析稿；不改 spec／plan／tasks、程式或有效規格，不執行承接、adopt、archive、stage、commit。既有活動 change 已有正式 Intent 且使用者要求修訂時可依版本規則修訂；沒有正式 Intent 時只回報（`continue-change`），不建立正式輸入。
 - **現況**：已部署到 Hub 與 forge-explorer；部署測試與 Claude 隔離情境驗證通過，範圍見 [交付紀錄](../proposals/saintber-intent-delivery/verification.md)。沒有獨立 Codex／Gemini CLI 端到端驗收；Gemini 只驗證 TOML 與內容。這是 AI 讀檔判斷的技能，沒有機器解析器或狀態鎖。
 - **治理效力**：ADR-0006 與 POL-DOC-001 P1 仍是 Proposed。技能依使用者要求實作並可使用，但這不等於其中的規則已被採納為強制 Policy；是否推廣為強制 Policy 留待後續。
+
+### 12.6 `saintber-archive`：採納與封存階段的技能
+
+`saintber-archive`（原 `speckit-hub-archive`，已更名並移出 Spec Kit 擴充，舊入口已移除，需重新安裝）處理採納與封存階段的收尾：實作完成並驗證後，把需求分析稿／設計稿的已實作範圍標為「已發行」（逐範圍、可部分發行）；B 流程另呼叫封存腳本；偵測實作偏離並提醒。與 `saintber-intent`、`saintber-design` 同級，**不限 Spec Kit**（A 稿件與 B 工作包都適用）。
+
+| 代理 | 呼叫 | 安裝後的位置 |
+|---|---|---|
+| Codex | `$saintber-archive` | `.agents/skills/saintber-archive/SKILL.md` |
+| Claude Code | `/saintber-archive` | `.claude/skills/saintber-archive/SKILL.md` |
+| Gemini CLI | `/saintber-archive` | `.gemini/commands/saintber-archive.toml` |
+
+- 正本是 `tooling/skills/saintber-archive/`，由 `node tooling/skills/saintber-archive/install.mjs --project-dir <目標專案>` 安裝（連同 `scripts/`、`scripts/lib/`）。使用與限制見 [README](../../tooling/skills/saintber-archive/README.md)；設計與歷史見 [`saintber-archive/design.md`](../proposals/saintber-archive/design.md)。
+- **範圍**：標記稿件的狀態與發行紀錄；B 另呼叫 `archive.mjs`（搬移工作包、Manifest）；唯讀 `check.mjs` 提供機械事實。**不**改有效規格（採納依 R9a 手動或 `speckit-hub-adopt`）、不改 `archive/changes/`、不 stage／commit。沒有 `.specify/` 的專案只能走 A；明確指定 B 卻缺 `.specify/` 就停止回報。
+- **現況與驗證**：已部署到 Hub 與 forge-explorer；驗證與未驗證項目（Codex／Gemini 沒有實機驗收；技能行為為讀檔判斷）見 [交付驗證](../proposals/saintber-archive-delivery/verification.md)。**治理效力**：ADR-0006 仍是 Proposed，技能存在不代表治理採納。

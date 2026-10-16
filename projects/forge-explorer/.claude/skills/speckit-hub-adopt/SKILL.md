@@ -40,4 +40,4 @@ The input must name the work package, e.g. `002-selective-install`. If it does n
 
 4. On success, report the files written.
 
-5. **Do not run `git add`, `git commit`, `git stash`, `git reset` or `git checkout`.** The changes stay in the working tree for the user's normal review. Suggest the next step: `archive`.
+5. **Do not run `git add`, `git commit`, `git stash`, `git reset` or `git checkout`.** The changes stay in the working tree for the user's normal review. Suggest the next step: `saintber-archive` (archive was renamed and moved out of this extension).

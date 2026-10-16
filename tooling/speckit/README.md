@@ -35,13 +35,14 @@
 
 ## Hub 擴充（`extension/`）：目前交付範圍
 
-擴充 ID `hub`，三個指令（技能名 `speckit-hub-*`；Claude 用 `/`，Codex 用 `$`）。原始碼在 `extension/`，各專案的 `.specify/extensions/hub/` 是安裝副本。
+擴充 ID `hub`，兩個指令（技能名 `speckit-hub-*`；Claude 用 `/`，Codex 用 `$`）。原始碼在 `extension/`，各專案的 `.specify/extensions/hub/` 是安裝副本。
 
 | 指令 | 目前實作 |
 |---|---|
 | `context` | 解析目標專案與模式（workspace / standalone），列出要讀的憲章與 Policy 索引，回報建議的下一個編號。唯讀，目標無效時報錯、不降級 |
 | `adopt` | 驗證通過的工作包 → 以 Delta 合併進有效規格；基線檢查、暫存區、套用前再檢查；失敗只回復本次觸及的檔案，**目標已被別人改過就保留新內容**，回報 `ROLLBACK_INCOMPLETE` 並保留暫存區；不 stage、不 commit |
-| `archive` | 封存工作包與輸入；可重試、不覆蓋；重試時以 `archive.md` 的 Manifest 驗完整快照與身份；刪來源前逐檔再比對；失敗時回復，不覆蓋並行新增的檔案 |
+
+> `archive` 已更名為 [`saintber-archive`](../skills/saintber-archive/README.md) 並移出本擴充（不限 Spec Kit；需重新安裝）。共用程式碼的正本在 `tooling/lifecycle/lib/`，以 `node tooling/lifecycle/sync.mjs` 複製到本擴充與技能的 `scripts/lib/`，`--check` 比對一致。
 
 **必要的安全修正已完成並有回歸測試**：fence 感知的解析與套用後驗證、路徑與 ID 白名單、symlink／junction 拒絕、Manifest 與身份驗證、回復不覆蓋並行修改。
 
@@ -68,7 +69,7 @@ node tooling/speckit/install.mjs --project-dir <專案目錄>
 - **G-PC**：plan 的 Constitution & Policy Check 沒有自動機制。preset 包裝 `speckit.plan` 會改寫受管理檔案且只作用於一個代理，不採用；可再評估 template override 或 hooks。
 - **G-NUM**：原生 specify 的編號只掃 `specs/`。`context` 會給建議編號，但沒有強制接軌或碰撞保護。
 - 各原生階段自動載入上下文、適用 Policy 的解析、讀取紀錄。
-- adopt／archive 的**代理端到端驗收**；原生 specify→plan 全流程的雙代理驗收。
+- adopt 與 saintber-archive 的**代理端到端驗收**；原生 specify→plan 全流程的雙代理驗收。
 - standalone 的治理內化、擴充分發與遷出演練。
 - 舊五欄 Change Log 與無 Manifest 舊封存的完整相容方案。
 - 跨程序鎖、崩潰復原、跨專案採納。

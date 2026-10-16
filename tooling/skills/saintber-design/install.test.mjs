@@ -101,3 +101,11 @@ test('non-directory target is rejected before writing', () => fixture(root => {
   assert.throws(() => install(file, source), /INVALID_PROJECT_DIRECTORY/);
   assert.equal(fs.readFileSync(file, 'utf8'), 'keep');
 }));
+
+test('released-range guidance (partial release, release log, annotations) ships in every entry', () => fixture(root => {
+  install(root, source);
+  for (const relative of targets) {
+    const text = fs.readFileSync(path.join(root, relative), 'utf8');
+    for (const phrase of ['發行紀錄', '部分已發行', '已發行範圍視為定版', '撤回／取消紀錄']) assert.ok(text.includes(phrase), `${relative}: ${phrase}`);
+  }
+}));

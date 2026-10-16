@@ -4,7 +4,7 @@ extension:
   id: hub
   name: "Saintber Hub Governance"
   version: "0.1.0"
-  description: "Context loading, adopt and archive for the Saintber Hub specification lifecycle (POL-SPEC-001, POL-SPECKIT-001)"
+  description: "Context loading and adopt for the Saintber Hub specification lifecycle (POL-SPEC-001, POL-SPECKIT-001); archive moved to the saintber-archive skill"
   author: saintber
   repository: https://github.com/saintber/Saintber.Forge
   license: MIT
@@ -20,9 +20,6 @@ provides:
     - name: speckit.hub.adopt
       file: commands/speckit.hub.adopt.md
       description: "Merge a verified work package into the effective specification (baseline-checked, no auto-commit)"
-    - name: speckit.hub.archive
-      file: commands/speckit.hub.archive.md
-      description: "Archive a work package (adopted, cancelled or superseded); retry-safe, never overwrites"
 
 tags:
   - "governance"

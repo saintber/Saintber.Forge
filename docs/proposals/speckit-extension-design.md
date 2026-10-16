@@ -226,6 +226,8 @@ Change Log 新增 `Snapshot`，記錄採納時 Delta 的內容摘要，供 archi
 
 ## 9. archive：保存完整歷史與清除活動上下文
 
+> **更名通知（2026-10）**：`speckit-hub-archive` 已更名為 `saintber-archive`，移出 hub 擴充，改由 `tooling/skills/saintber-archive/` 的自有安裝器安裝（不限 Spec Kit）；舊入口已移除。以下保留原設計內容作為歷史說明，現行設計見 [saintber-archive 設計](saintber-archive/design.md)。
+
 Claude：`/speckit-hub-archive <NNN-name> [status]`；Codex：`$speckit-hub-archive <NNN-name> [status]`。status 是 `adopted`、`cancelled` 或 `superseded`，預設 adopted。
 
 ```mermaid
