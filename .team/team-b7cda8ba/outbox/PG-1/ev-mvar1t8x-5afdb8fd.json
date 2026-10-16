@@ -1,0 +1,9 @@
+{
+  "type": "ack",
+  "summary": "收到 V6 Hub 內 Tool 反例：先寫測試重現，再在 target.mjs 的 B 入口核對專案邊界（不改 resolveProject）",
+  "schemaVersion": 1,
+  "teamId": "team-b7cda8ba",
+  "memberId": "PG-1",
+  "eventId": "ev-mvar1t8x-5afdb8fd",
+  "createdAt": "2026-10-16T09:12:38.482Z"
+}

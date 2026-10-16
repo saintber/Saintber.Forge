@@ -1,0 +1,10 @@
+{
+  "type": "ack",
+  "summary": "收到 task-4，開始更新並查證上游命名",
+  "taskId": "task-4",
+  "schemaVersion": 1,
+  "teamId": "team-b7cda8ba",
+  "memberId": "SD1-1",
+  "eventId": "ev-mvamlmo4-34d5a54c",
+  "createdAt": "2026-10-16T07:08:04.997Z"
+}

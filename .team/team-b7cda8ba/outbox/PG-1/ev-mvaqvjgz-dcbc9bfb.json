@@ -1,0 +1,9 @@
+{
+  "type": "ack",
+  "summary": "收到 IMPL-R5：統一已知拒絕（closed/needs-clarification）的 error/message 欄位並補 CLI 測試",
+  "schemaVersion": 1,
+  "teamId": "team-b7cda8ba",
+  "memberId": "PG-1",
+  "eventId": "ev-mvaqvjgz-dcbc9bfb",
+  "createdAt": "2026-10-16T09:07:45.876Z"
+}

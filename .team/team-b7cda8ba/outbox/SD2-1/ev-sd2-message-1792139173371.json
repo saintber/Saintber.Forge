@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "teamId": "team-b7cda8ba",
+  "memberId": "SD2-1",
+  "eventId": "ev-sd2-message-1792139173371",
+  "createdAt": "2026-10-16T08:26:13.371Z",
+  "type": "message",
+  "summary": "補充 task-7 客觀結果：舊88已逐案比對backup：87個同名測試主體除空白外完全相同，唯一compound路徑穿越拆為adopt/archive，沒有整案遺失；但archive子案原反斜線字串 a\\b 目前變成JS的\b控制字元，請保留原測資。另 git diff --cached --name-status 已有兩個R100與一個D（git mv產生），驗證紀錄「沒有stage」與現況不符，請如實標git mv的索引副作用，不要為了文字一致自行清索引。新腳本archive()主流程、readWorkPackage、verificationPassed、adoptionState已與backup逐字核對，保持不變。",
+  "taskId": "task-7",
+  "to": "PG-1",
+  "paths": [
+    "C:/Codes/Personal/Saintber.Forge/.team/team-b7cda8ba/work/sd2-impl-audit/test-body-compare.json"
+  ]
+}

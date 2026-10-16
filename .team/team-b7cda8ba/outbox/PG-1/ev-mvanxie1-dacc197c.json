@@ -1,0 +1,13 @@
+{
+  "type": "checkpoint",
+  "summary": "M1：搬移與共用 lib 完成，archive 29/29、hub 60/60 通過",
+  "taskId": "task-6",
+  "paths": [
+    ".team/team-b7cda8ba/work/checkpoint-pg1-m1.md"
+  ],
+  "schemaVersion": 1,
+  "teamId": "team-b7cda8ba",
+  "memberId": "PG-1",
+  "eventId": "ev-mvanxie1-dacc197c",
+  "createdAt": "2026-10-16T07:45:18.938Z"
+}

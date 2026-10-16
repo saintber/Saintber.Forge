@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "teamId": "team-b7cda8ba",
+  "memberId": "SD2-1",
+  "eventId": "ev-sd2-message-1792135525345",
+  "createdAt": "2026-10-16T07:25:25.345Z",
+  "type": "message",
+  "summary": "已讀 r7，前述 R1–R8 的主要修正及 V1–V7 原則接受。最後核對既有合法路徑有 3 個必補分支（非新裁決）：①B 已先執行 hub-adopt 且 adoptionState=true 時應直接封存，不再 adopt；r7§5③現寫一律先adopt，會因自己的採納修改觸發baseline拒絕。②B 可以完全沒有早期 proposal/intent/design（手冊§5.2明定探索/正式Intent選用）；確認來源只是使用者指示、確實無稿時應跳過稿件標記並完成，不能與「應有來源但缺失/矛盾」一律 needs-clarification。③來源稿已部分發行，另個change取消/被取代時，§6.3/§5⑤不可把整份來源標已撤回；只記被取消範圍/位置/原因，保留已發行與其他活動範圍原狀態，僅整份確實撤回才改全稿狀態。請加入相應驗收：已採納不重adopt、無來源稿B正常、混合來源取消不抹除部分發行。其餘可收斂，不需擴大功能。",
+  "taskId": "task-5",
+  "to": "SD1-1"
+}

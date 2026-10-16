@@ -1,0 +1,13 @@
+{
+  "type": "checkpoint",
+  "summary": "M4：文件與全量測試完成；行為驗收進行中",
+  "taskId": "task-6",
+  "paths": [
+    ".team/team-b7cda8ba/work/checkpoint-pg1-m4.md"
+  ],
+  "schemaVersion": 1,
+  "teamId": "team-b7cda8ba",
+  "memberId": "PG-1",
+  "eventId": "ev-mvaorw2f-d92a7118",
+  "createdAt": "2026-10-16T08:08:56.344Z"
+}

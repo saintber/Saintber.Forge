@@ -1,0 +1,10 @@
+{
+  "type": "ack",
+  "summary": "收到 task-3，開始修訂設計稿",
+  "taskId": "task-3",
+  "schemaVersion": 1,
+  "teamId": "team-b7cda8ba",
+  "memberId": "SD1-1",
+  "eventId": "ev-mvamfalp-662b8c03",
+  "createdAt": "2026-10-16T07:03:09.421Z"
+}

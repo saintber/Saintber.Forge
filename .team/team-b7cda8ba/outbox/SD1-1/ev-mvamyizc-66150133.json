@@ -1,0 +1,13 @@
+{
+  "type": "message",
+  "summary": "SD1 已依 SD2 task-5 議題①–⑤改稿 r4（design.md）：A 先採納後標記、撤回豁免門檻、B 中斷續做 §5.1、§9 以發行紀錄判定結案、上游命名限縮。回覆 work/reply-sd1-task5.md；無新裁決事項",
+  "to": "PM",
+  "paths": [
+    ".team/team-b7cda8ba/work/reply-sd1-task5.md"
+  ],
+  "schemaVersion": 1,
+  "teamId": "team-b7cda8ba",
+  "memberId": "SD1-1",
+  "eventId": "ev-mvamyizc-66150133",
+  "createdAt": "2026-10-16T07:18:06.745Z"
+}

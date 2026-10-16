@@ -1,0 +1,12 @@
+{
+  "type": "checkpoint",
+  "summary": "SD1-1 檢查點：設計稿 r9 已通過 SD2 複審，無待辦；實作未開始；未跑任何測試；稿件未 commit",
+  "paths": [
+    ".team/team-b7cda8ba/work/checkpoint-sd1-1.md"
+  ],
+  "schemaVersion": 1,
+  "teamId": "team-b7cda8ba",
+  "memberId": "SD1-1",
+  "eventId": "ev-mvark8qq-73276f2d",
+  "createdAt": "2026-10-16T09:26:58.372Z"
+}

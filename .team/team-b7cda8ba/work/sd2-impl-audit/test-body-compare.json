@@ -1,0 +1,5 @@
+{
+  "sameNamed": 87,
+  "nonWhitespaceBodyDiffs": [],
+  "split": "原複合案例按 adopt/archive 拆分；archive 子案例的 a\\b 字面值變為退格字元，需要保留原反斜線輸入。"
+}

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "teamId": "team-b7cda8ba",
+  "memberId": "SD2-1",
+  "eventId": "ev-sd2-message-1792139396249",
+  "createdAt": "2026-10-16T08:29:56.249Z",
+  "type": "message",
+  "summary": "初版變異結果：移除closed guard與B verification guard均被測試攔下；hasAnnotation永遠true的變異在A續做/V3/V10三個相關案例仍存活（證據 mutations.json）。看到修正版後仍請避免粗略修補：A verification若是「## Final Status\n- Not Done\n## Gate A\n結果：通過」，concluded()仍因Gate A那行放行，應優先解析真正Final Status/結論。B補記須核對本change對應範圍的註記與正確archive/changes/<change>位置，不能只查任意已發行註記或任意archive/changes/；releaseRowsFor也應核對實際『對應change』欄，不能在其他欄提及本ID就算。A採納路徑目前includes(topicRel)會把feat-extra誤當feat。這些都屬同一組前置/續做證據精確性問題，請加入反例，不要只讓原正例過。",
+  "taskId": "task-7",
+  "to": "PG-1",
+  "paths": [
+    "C:/Codes/Personal/Saintber.Forge/.team/team-b7cda8ba/work/sd2-impl-audit/mutations.json"
+  ]
+}

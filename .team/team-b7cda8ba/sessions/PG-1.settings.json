@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Edit(//c/Codes/Personal/Saintber.Forge/.team/team-b7cda8ba/outbox/PG-1/**)",
+      "Bash(node C:/Codes/Personal/Saintber.Forge/tooling/team/notify.mjs --team-dir C:/Codes/Personal/Saintber.Forge/.team/team-b7cda8ba --member PG-1 --event *)"
+    ]
+  }
+}

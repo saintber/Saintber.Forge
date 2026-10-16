@@ -1,0 +1,13 @@
+{
+  "type": "message",
+  "summary": "SD1 已依 SD2 r4 複審改稿 r6（design.md）；回覆 work/reply-sd1-task5c.md；無新裁決事項，請複審",
+  "to": "PM-1",
+  "paths": [
+    ".team/team-b7cda8ba/work/reply-sd1-task5c.md"
+  ],
+  "schemaVersion": 1,
+  "teamId": "team-b7cda8ba",
+  "memberId": "SD1-1",
+  "eventId": "ev-mvan4j3a-09236f42",
+  "createdAt": "2026-10-16T07:22:46.822Z"
+}

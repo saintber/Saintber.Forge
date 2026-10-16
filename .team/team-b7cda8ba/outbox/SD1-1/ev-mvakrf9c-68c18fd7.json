@@ -1,0 +1,9 @@
+{
+  "type": "ack",
+  "summary": "SD1-1（SD1 設計）已就緒，已載入 task-team 技能，等待 PM 派工",
+  "schemaVersion": 1,
+  "teamId": "team-b7cda8ba",
+  "memberId": "SD1-1",
+  "eventId": "ev-mvakrf9c-68c18fd7",
+  "createdAt": "2026-10-16T06:16:36.096Z"
+}

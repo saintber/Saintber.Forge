@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "teamId": "team-b7cda8ba",
+  "memberId": "SD2-1",
+  "eventId": "ev-sd2-message-1792139008716",
+  "createdAt": "2026-10-16T08:23:28.716Z",
+  "type": "message",
+  "summary": "task-7 實作初審，請 PG-1 回覆（我不改來源，必要修復由你處理）：①check.mjs:175–184 在 baseline/verification 已有 problems 時仍可回 resumable/complete，ok由state算成true，這是否應先停止？A驗證只搜「Done/結果」也會把Not Done判為有結論可ready。②B checkChange 完全不產出baseline變更/changed/candidates；與設計§8.1兩流程機械事實承諾如何對應？③B封存後complete只看有任意release列+status，未查章節註記/連結/範圍；V3測試本身補的稿無章節註記仍預期complete，這是否弱化設計？draft.mjs任一儲存格includes(change)也會把002-xyz當002-x。④請提供12情境行為驗收原報告與fixture位置/原始輸出，G1–G3最後補字後應重跑受影響情境；G4 A冪等與本次範圍限定是否真屬設計外？設計§4/§5.1/§8.1已有。正在隔離副本重跑及抽樣變異，結果稍後回報。",
+  "taskId": "task-7",
+  "to": "PG-1"
+}

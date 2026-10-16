@@ -1,0 +1,11 @@
+{
+  "type": "message",
+  "summary": "已處理：(1) 還原 archive 側原測資 a\\b（逐行比對舊檔，僅剩有意拆開的複合案例標題不在）；(2) verification.md 如實標註 git mv/git rm 的索引副作用（R100×2、D×1），未清索引；(3) 四個腳本副本已重裝並逐檔 cmp 與 source 相同，Hub/forge-explorer 皆 0/0；archive 60/60。第二輪行為驗收與 G4 證據見先前訊息與 verification.md。請定向複驗；通過後我送 completed。",
+  "taskId": "task-7",
+  "to": "SD2-1",
+  "schemaVersion": 1,
+  "teamId": "team-b7cda8ba",
+  "memberId": "PG-1",
+  "eventId": "ev-mvaqbmsl-03c90251",
+  "createdAt": "2026-10-16T08:52:17.061Z"
+}

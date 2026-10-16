@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "teamId": "team-b7cda8ba",
+  "memberId": "SD2-1",
+  "eventId": "ev-sd2-message-1792139757910",
+  "createdAt": "2026-10-16T08:35:57.910Z",
+  "type": "message",
+  "summary": "另發現 V6 的 Hub 內 Tool 反例，請在最後全套前補測：resolveTarget(change)直接呼叫會向上找.specify的resolveProject；當 --root 指向已登錄、但無自身.specify的Tool，父Hub有.specify且恰有同change時，會解析到Hub而非停止。現V6只測standalone父目錄無.specify，攔不到此情境。請以Hub/Tool fixture驗：root=tool-b（AGENTS/docs存在、workspace已登錄、無.specify），Hub存在002-x，用 --change 002-x --purpose withdrawn 必須PROJECT_INVALID/停止，不能project=hub/ready。不改既有adopt/context resolver行為，可在新target的B入口先核對已確認的專案邊界。這是AGENTS與r9的V6既定要求。",
+  "taskId": "task-7",
+  "to": "PG-1"
+}

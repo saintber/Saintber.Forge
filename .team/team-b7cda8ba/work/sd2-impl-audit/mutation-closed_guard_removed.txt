@@ -1,0 +1,33 @@
+✖ A closed：已實作（結案）且沒有尚未發行項 → 拒絕再標記；部分已發行 → 仍可標記未發行範圍 (9154.121ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9749.5537
+
+✖ failing tests:
+
+test at tooling\skills\saintber-archive\tests\check.integration.test.mjs:100:1
+✖ A closed：已實作（結案）且沒有尚未發行項 → 拒絕再標記；部分已發行 → 仍可標記未發行範圍 (9154.121ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'needs-clarification'
+  - 'closed'
+  
+      at TestContext.<anonymous> (file:///C:/Users/p10320115/AppData/Local/Temp/saintber-sd2-impl-VMrye6/tooling/skills/saintber-archive/tests/check.integration.test.mjs:103:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'needs-clarification',
+    expected: 'closed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+

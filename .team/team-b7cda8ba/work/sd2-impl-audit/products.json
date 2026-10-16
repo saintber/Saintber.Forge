@@ -1,0 +1,50 @@
+[
+  {
+    "project": "hub",
+    "expectedFiles": 23,
+    "diffs": [
+      ".agents/skills/saintber-archive/scripts/check.mjs",
+      ".claude/skills/saintber-archive/scripts/check.mjs",
+      ".agents/skills/saintber-archive/scripts/lib/draft.mjs",
+      ".claude/skills/saintber-archive/scripts/lib/draft.mjs"
+    ],
+    "registered": {
+      "codex": [
+        "speckit.hub.context",
+        "speckit.hub.adopt"
+      ],
+      "claude": [
+        "speckit.hub.context",
+        "speckit.hub.adopt"
+      ]
+    },
+    "statusExit": 0,
+    "modified": "0",
+    "missing": "0",
+    "oldEntries": []
+  },
+  {
+    "project": "projects/forge-explorer",
+    "expectedFiles": 23,
+    "diffs": [
+      ".agents/skills/saintber-archive/scripts/check.mjs",
+      ".claude/skills/saintber-archive/scripts/check.mjs",
+      ".agents/skills/saintber-archive/scripts/lib/draft.mjs",
+      ".claude/skills/saintber-archive/scripts/lib/draft.mjs"
+    ],
+    "registered": {
+      "codex": [
+        "speckit.hub.context",
+        "speckit.hub.adopt"
+      ],
+      "claude": [
+        "speckit.hub.context",
+        "speckit.hub.adopt"
+      ]
+    },
+    "statusExit": 0,
+    "modified": "0",
+    "missing": "0",
+    "oldEntries": []
+  }
+]

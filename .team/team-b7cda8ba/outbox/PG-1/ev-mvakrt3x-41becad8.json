@@ -1,0 +1,9 @@
+{
+  "type": "ack",
+  "summary": "PG-1 已就緒，等待 PM 派工",
+  "schemaVersion": 1,
+  "teamId": "team-b7cda8ba",
+  "memberId": "PG-1",
+  "eventId": "ev-mvakrt3x-41becad8",
+  "createdAt": "2026-10-16T06:16:54.046Z"
+}

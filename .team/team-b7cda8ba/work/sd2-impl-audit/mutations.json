@@ -1,0 +1,23 @@
+[
+  {
+    "name": "closed_guard_removed",
+    "changed": true,
+    "exit": 1,
+    "result": "KILLED",
+    "tail": "     at TestContext.<anonymous> (file:///C:/Users/p10320115/AppData/Local/Temp/saintber-sd2-impl-VMrye6/tooling/skills/saintber-archive/tests/check.integration.test.mjs:103:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'needs-clarification',\n    expected: 'closed',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+  },
+  {
+    "name": "B_verification_guard_removed",
+    "changed": true,
+    "exit": 1,
+    "result": "KILLED",
+    "tail": " true !== false\n  \n      at TestContext.<anonymous> (file:///C:/Users/p10320115/AppData/Local/Temp/saintber-sd2-impl-VMrye6/tooling/skills/saintber-archive/tests/check.integration.test.mjs:234:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+  },
+  {
+    "name": "annotation_check_always_true",
+    "changed": true,
+    "exit": 0,
+    "result": "SURVIVED",
+    "tail": "✔ A 續做（V2 的機械面）：有效規格已有指向本稿的列但稿件未標記 → resumable；補齊後 complete (15606.8611ms)\n✔ V3：封存完成後只更新一份來源稿就中斷 → resumable 且列出缺項；補齊後 complete；封存不被檢查修改 (21397.6448ms)\n✔ V10 的機械面：取消的封存、來源稿已部分發行但沒有「撤回／取消紀錄」 → resumable 並列缺項；有紀錄 → complete (8874.2214ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 46491.9227\n"
+  }
+]

@@ -1,0 +1,5 @@
+[task-team 派工 task-5] PM-1 派給 SD2-1：獨立審閱 docs/proposals/saintber-archive/design.md（r3）。
+說明：C:/Codes/Personal/Saintber.Forge/.team/team-b7cda8ba/work/brief-sd2.md
+補充：D1=直接更名（saintber-archive）、D7=O1（adopt/context 留 Spec Kit 擴充）、D8 已裁決（同意移除舊入口）、D2 新增部分已發行、D3 接受、D4 交付 check.mjs、D5 接受、D6 接受。
+請同時核對：(a)上游命名限制結論（SD1 稱 specify_cli extensions/__init__.py:72 pattern ^speckit\.x\.y$，請自行驗證）、(b)更名影響面（含 archive.mjs 對 adopt.mjs 的相依與共用 lib 作法）、(c)是否符合使用者原意與既有流程文件。
+結果寫入 C:/Codes/Personal/Saintber.Forge/.team/team-b7cda8ba/work/review-sd2.md；請以事件指令先 ack（taskId=task-5），完成送 completed。唯讀，不改稿。

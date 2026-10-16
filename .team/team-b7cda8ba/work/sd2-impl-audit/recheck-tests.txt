@@ -1,0 +1,35 @@
+✔ ①A：baseline 缺或驗證紀錄有問題時，即使有效規格已有採納列也不得回 resumable／complete（ok=false） (3856.1174ms)
+✔ ①A：驗證紀錄寫 Not Done／未完成／失敗／只有過程 → 不是完成結論；Final Status Done 才算 (17588.7871ms)
+✔ ②B：給 baseline 以來的變更檔與設計外候選；有效規格變更列入 effectiveSpecChanges (14121.7215ms)
+✔ ③change ID 精確比對：002-xyz 的列不得被當成 002-x (15437.6862ms)
+✔ ③B complete 需要發行列、狀態、章節註記與轉換列指向封存；缺任一都是 resumable (22690.203ms)
+✔ A ready：有 baseline、驗證紀錄；變更檔只列事實，設計外檔案為候選，不影響結論 (6402.2095ms)
+✔ A：baseline 缺或不是真實 commit、驗證紀錄缺 → needs-clarification（沒有驗證紀錄就不 archive） (4719.8038ms)
+✔ A closed：已實作（結案）且沒有尚未發行項 → 拒絕再標記；部分已發行 → 仍可標記未發行範圍 (6505.0299ms)
+✔ A 續做（V2 的機械面）：有效規格已有指向本稿的列但稿件未標記 → resumable；補齊後 complete (10460.2895ms)
+✔ A：未採納就沒有採納證據；採納被拒時稿件不被檢查腳本改動（唯讀） (7074.3511ms)
+✔ 路徑越界：--proposal 指向專案外或含 .. → 拒絕 (4651.3774ms)
+✔ symlink／junction 的 topic 目錄 → 拒絕 (5788.9282ms)
+✔ A 不要求 .specify/：位於 Hub 內、沒有 .specify 的已登錄 Tool 解析到該 Tool，不向上誤選 Hub，也不建立 .specify (6439.1271ms)
+✔ standalone A：沒有 workspace.json 與 .specify 也能解析 (3354.4431ms)
+✔ V6：明確指定 B（--change）但專案沒有 .specify/ → 停止，不當 A 靜默處理 (5842.0544ms)
+✔ --change 與 --proposal 不能同時給；都沒給也拒絕 (12338.6002ms)
+✔ V1：取消／被取代的工作包無 verification.md、未 Done → ready（豁免驗證與 baseline）；有效規格已記錄則 STATUS_CONFLICT (27745.0233ms)
+✔ V4：工作包含 Not Done 的 Delta → 不可進行（NOT_VERIFIED） (7828.3614ms)
+✔ V8：已先 adopt 且 adoptionState 通過 → ready 且回報已採納（不重 adopt）；採納後工作包被改 → needs-clarification (24117.4262ms)
+✔ V9：沒有任何來源稿 → ready 並標示 noSourceDraft（與 V7 的矛盾情況分流由技能判斷） (20799.0796ms)
+✔ V3：封存完成後只更新一份來源稿就中斷 → resumable 且列出缺項；補齊後 complete；封存不被檢查修改 (13519.7802ms)
+✔ V3 的封存層：封存被竄改、或 specs/ 與封存同時存在 → needs-clarification，不處理 (15645.1151ms)
+✔ V10 的機械面：取消的封存、來源稿已部分發行但沒有「撤回／取消紀錄」 → resumable 並列缺項；有紀錄 → complete (5563.3125ms)
+✔ 舊封存（含 Manifest）仍通過唯讀驗證；沒有 Manifest 的封存被拒絕 (6305.0983ms)
+✔ verifyArchiveReadonly 與 archive() 內部驗證逐案一致，且呼叫後目標與來源不變 (7132.4699ms)
+✔ CLI：結束碼 0／2 與 --json 形狀（ok、mode、state、problems、candidates） (9132.6253ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 211895.4712
+

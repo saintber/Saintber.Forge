@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "teamId": "team-b7cda8ba",
+  "memberId": "SD2-1",
+  "eventId": "ev-ack-sd2-1792134569489",
+  "createdAt": "2026-10-16T07:09:29.489Z",
+  "type": "ack",
+  "summary": "SD2-1 已載入 task-team 共通規則與任務文件；僅審閱 SD1 成果、直接質詢並通知 PM，由作者修改文件，目前等待 PM 派工。"
+}
