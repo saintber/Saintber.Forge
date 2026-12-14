@@ -10,7 +10,8 @@ import { createTeamState, addInitialMembers, propose, decide, assign, extendDead
 import { createHerdr } from './lib/herdr.mjs';
 import { ensurePlacement, launchMember, tick, handoff, adoptTab, watcherStatus, applyObservation, claimWatcher, requestWatcherStop, stillOwner, attention } from './lib/controller.mjs';
 import { randomUUID } from 'node:crypto';
-import { acknowledge, loadDelivery, resolveUncertain } from './lib/sender.mjs';
+import { acknowledge, loadDelivery, register, resolveUncertain } from './lib/sender.mjs';
+import { readPmInbox } from './lib/inbox.mjs';
 import { createProviderState } from './lib/selection.mjs';
 import { writeEvent } from './lib/outbox.mjs';
 import { checkAuth, observe } from './lib/providers.mjs';
@@ -19,6 +20,8 @@ import { checkTransport } from './lib/permissions.mjs';
 const HELP = `用法：node tooling/team/cli.mjs <命令> [選項]
   start     --config <組態> --task <任務名> [--task-file <檔>] [--cwd <目錄>] [--space <id|名稱>] [--tab <id|名稱>] [--team-dir <目錄>] [--no-watch] [--dry-run]
   status    --team-dir <目錄>
+  inbox     --team-dir <目錄>                             PM 唯讀查看持久事件（含未送達 pane 的事件）
+  resume    --team-dir <目錄>                             重啟後確保唯一 watcher，回報 PM 啟動狀態
   members   --team-dir <目錄> --roles <R1,R2>            初始組隊（僅組隊期間，PM 從已啟用角色選；不可含 PM 角色）
   form-done --team-dir <目錄>                             結束組隊期間；之後增員一律走 propose/decide
   launch    --team-dir <目錄> --member <memberId>         建 pane（grid.cjs）並啟動；可重跑恢復
@@ -29,7 +32,7 @@ const HELP = `用法：node tooling/team/cli.mjs <命令> [選項]
   extend    --team-dir <目錄> --task-id <id> --until <ISO 時間>
   accept    --team-dir <目錄> --task-id <id>              PM 確認成果後才驗收
   event     --team-dir <目錄> --member <id> --type <類型> --summary <文字> [--task-id <id>] [--to <memberId>] [--paths a,b]
-  ack       --team-dir <目錄> --events <id ...>           PM 確認收到事件
+  ack       --team-dir <目錄> --events <id ...> [--via-inbox]   PM 確認收到；未送達 pane 須明示已讀 inbox
   tick      --team-dir <目錄>                             一次 watcher 週期
   watch     --team-dir <目錄> [--interval <秒>] [--background] [--probe-usage] [--scan-limits]   唯一 watcher；已有存活 watcher 時拒絕
   usage     --team-dir <目錄> --member <id> (--remaining <n> | --signal <s> | --probe) [--reliable]
@@ -56,6 +59,14 @@ function parse(argv) {
 
 const need = (o, ...keys) => { for (const k of keys) if (o[k] === undefined || o[k] === true) throw new Error(`MISSING_OPTION: --${k}`); };
 const storeOf = o => { need(o, 'team-dir'); return new TeamStore(o['team-dir']); };
+const pmLaunchIssue = state => {
+  const pm = state.members[state.pm.memberId];
+  return pm?.launch?.step === 'prompted' ? null : {
+    code: 'PM_LAUNCH_INCOMPLETE', memberId: pm?.memberId ?? state.pm.memberId,
+    step: pm?.launch?.step ?? 'missing', paneId: pm?.paneId ?? null,
+    action: '唯讀核對現場 pane 與 Herdr agent identity；可重跑 launch --member <PM memberId> 恢復。若 Herdr 無 session ID，使用 PM inbox 讀取回報並保留此診斷。',
+  };
+};
 
 // Starts the single hidden background watcher for a team and waits until it owns watcher.json.
 // If one is already running it is reused (never a second one). Returns { background, pid, reused }.
@@ -104,9 +115,17 @@ export async function main(argv, deps = {}) {
       const s = storeOf(o).read();
       const delivery = loadDelivery(o['team-dir']).records;
       return { teamId: s.teamId, task: s.task, placement: s.placement, pm: s.pm.memberId, forming: s.forming,
+        pmLaunchIssue: pmLaunchIssue(s),
         members: Object.values(s.members).map(m => ({ memberId: m.memberId, roleId: m.roleId, status: m.status, paneId: m.paneId, step: m.launch.step, model: m.model })),
         proposals: s.proposals, assignments: s.assignments, attention: attention(s, o['team-dir']), watcher: watcherStatus(path.resolve(o['team-dir'])),
         delivery: Object.values(delivery).reduce((acc, r) => { acc[r.state] = (acc[r.state] ?? 0) + 1; return acc; }, {}) };
+    }
+    case 'inbox': { const store = storeOf(o); return readPmInbox(store.dir, store.read()); }
+    case 'resume': {
+      const store = storeOf(o), state = store.read();
+      const watcher = await ensureBackgroundWatcher(store.dir, { interval: Math.max(5, Number(o.interval ?? state.config.usage?.pollIntervalSeconds ?? 60)) });
+      const inbox = readPmInbox(store.dir, store.read());
+      return { teamId: state.teamId, watcher, pm: state.pm.memberId, pmLaunchIssue: pmLaunchIssue(state), pendingPmEvents: inbox.pending.length };
     }
     case 'members': { need(o, 'roles'); return storeOf(o).update(s => ({ value: addInitialMembers(s, o.roles.split(',')) })); }
     case 'form-done': { storeOf(o).update(s => { closeForming(s); }); return { forming: false }; }
@@ -144,7 +163,17 @@ export async function main(argv, deps = {}) {
       need(o, 'member', 'type', 'summary'); const store = storeOf(o); const s = store.read();
       return writeEvent(store.dir, s.teamId, o.member, { type: o.type, summary: o.summary, taskId: o['task-id'], to: o.to, paths: o.paths ? o.paths.split(',') : undefined });
     }
-    case 'ack': { need(o, 'team-dir'); if (!o.events?.length) throw new Error('MISSING_OPTION: --events'); return acknowledge(path.resolve(o['team-dir']), o.events, new Date().toISOString()); }
+    case 'ack': {
+      if (!o.events?.length) throw new Error('MISSING_OPTION: --events');
+      const store = storeOf(o), viaInbox = o['via-inbox'] === true;
+      const inbox = viaInbox ? readPmInbox(store.dir, store.read()) : null;
+      const inboxIds = new Set(inbox?.pending.map(e => e.eventId) ?? []);
+      if (inbox) {
+        const selected = inbox.pending.filter(e => o.events.includes(e.eventId) && e.delivery === 'unregistered');
+        if (selected.length) register(store.dir, selected.map(e => ({ id: e.eventId, kind: 'event', memberId: e.memberId, type: e.type, to: e.to })), new Date().toISOString());
+      }
+      return acknowledge(store.dir, o.events, new Date().toISOString(), { viaInbox, inboxIds });
+    }
     case 'tick': { const store = storeOf(o); return tick({ teamDir: store.dir, herdr, probeUsage: o['probe-usage'] === true, scanLimits: o['scan-limits'] === true }); }
     case 'watch': {
       const store = storeOf(o); const interval = Math.max(5, Number(o.interval ?? store.read().config.usage?.pollIntervalSeconds ?? 60));

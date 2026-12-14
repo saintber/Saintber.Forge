@@ -1,6 +1,6 @@
 # task-team
 
-本 repo 的開發輔助技能：按任務啟動並協調一組 AI 角色（PM 唯一對口、角色與模型由組態決定、角色主動回報、擴充需使用者同意）。共通規則只有一份，在 [`SKILL.md`](SKILL.md)；執行程式在 [`tooling/team/`](../../team/README.md)。設計依據見 [`task-team-design.md`](../../../docs/proposals/task-team-design.md)。
+本 repo 的開發輔助技能：按任務啟動並協調一組 AI 角色（PM 唯一對口、角色、模型與可選思考深度由組態決定、角色主動回報、擴充需使用者同意）。共通規則只有一份，在 [`SKILL.md`](SKILL.md)；執行程式在 [`tooling/team/`](../../team/README.md)。既有設計與後續小功能設計分別見 [`task-team-design.md`](../../../docs/proposals/task-team-design.md) 與 [`task-team-thinking-depth.md`](../../../docs/proposals/task-team-thinking-depth.md)。
 
 不依賴 Spec Kit，不要求目標專案有 Hub 的 `AGENTS.md` 或 Policy，也不在目標專案偽造治理文件。
 
@@ -31,7 +31,10 @@ node tooling/skills/task-team/install.mjs --project-dir <要使用團隊的專�
 
 - **使用者入口**（沒有 `memberId`）：說明要做的任務與要用的組態；技能會先做 `auth` 與 `start --dry-run`，再 `start`。`start` 只啟動**唯一的 PM**，並預設確保一個背景 watcher。之後你只和 PM 對話。
 - **已啟動的成員**（有 `memberId`）：沿用團隊，依 `SKILL.md` 的共通規則與角色定義工作，不再開團隊。
+- **PM 收件**：每回合及交付前跑 `status` 看 `attention`，再跑 `inbox --team-dir <目錄>`。pane 推送若因 PM 忙碌、Herdr 分類為 `blocked` 或啟動紀錄未完成而排隊，PM 仍能直接讀到有效 outbox 事件；watcher 停止期間存入的事件標為 `unregistered`，讀後用 `ack --via-inbox --events <id...>` 留下接收途徑，不把 `queued` 誤記成 pane 已送達。
+- **重開機恢復**：重新進入團隊時跑 `resume --team-dir <目錄>`，沿用或啟動唯一 watcher；它會報出 PM 啟動狀態與待讀事件數。`resume` 不會自動重建 PM pane。
 - 沒有團隊組態時，請先複製 [`tooling/team/config/team.example.json`](../../team/config/team.example.json) 改成自己的組態；示例中的模型、門檻與角色內容都只是可編輯的初始值。
+- 各模型條目可自行設定 `thinking`；省略時沿用 CLI／模型預設。欄位格式與 provider 限制見 [`tooling/team/README.md`](../../team/README.md)。
 
 命令一覽與每個命令的選項見 [`tooling/team/README.md`](../../team/README.md)。
 

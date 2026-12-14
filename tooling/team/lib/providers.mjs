@@ -10,21 +10,44 @@ export class ProviderError extends Error {
 }
 
 // --- launch arguments ---------------------------------------------------------------------
+// Thinking values are opt-in per model entry. Omitted values preserve the CLI/model default.
 // Claude: never pass --fallback-model; permission additions come from a per-session settings file.
-// Codex / Gemini: model flag only; no automatic model fallback is enabled.
+// Codex / Gemini: no automatic model fallback is enabled.
 export function launchArgs(provider, entry, { settingsFile, appendPrompt } = {}) {
   if (/[\r\n]/.test(entry.model)) throw new ProviderError('MODEL_INVALID', entry.model);
   switch (provider.cli) {
     case 'claude': {
       const args = ['--model', entry.model];
+      if (entry.thinking?.effort) args.push('--effort', entry.thinking.effort);
       if (settingsFile) args.push('--settings', settingsFile);
       if (appendPrompt) args.push('--append-system-prompt', appendPrompt);
       return { kind: 'claude', args };
     }
-    case 'codex': return { kind: 'codex', args: ['-m', entry.model] };
+    case 'codex': {
+      const args = ['-m', entry.model];
+      if (entry.thinking?.effort) args.push('--config', `model_reasoning_effort="${entry.thinking.effort}"`);
+      return { kind: 'codex', args };
+    }
     case 'gemini': return { kind: 'gemini', args: ['-m', entry.model] };
     default: throw new ProviderError('PROVIDER_CLI_UNSUPPORTED', provider.cli);
   }
+}
+
+// Gemini CLI has no equivalent effort flag. This is written as a per-team system-defaults
+// file and selected in the task-team-owned pane environment. Higher-precedence settings may win.
+export function geminiSystemDefaults(entry) {
+  if (!entry.thinking) return null;
+  const thinkingConfig = entry.thinking.level !== undefined
+    ? { thinkingLevel: entry.thinking.level.toUpperCase() }
+    : { thinkingBudget: entry.thinking.budgetTokens };
+  return {
+    modelConfigs: {
+      overrides: [{
+        match: { model: entry.model },
+        modelConfig: { generateContentConfig: { thinkingConfig } },
+      }],
+    },
+  };
 }
 
 // The model a running agent reports must match the configured entry; otherwise report to PM.

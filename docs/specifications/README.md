@@ -8,6 +8,6 @@
 
 | capability | owner | 一句話說明 | 最後採納 | 規格 |
 |---|---|---|---|---|
-| `task-team` | hub | 按任務啟動並協調 AI 團隊：PM 唯一對口、角色與模型由組態決定、主動回報、擴充需同意（repo 開發輔助工具） | `task-team-design`（R9a 手動採納，2026-10-15） | [spec.md](task-team/spec.md) |
+| `task-team` | hub | 按任務啟動並協調 AI 團隊：角色、模型與可選思考深度由組態決定、PM 唯一對口、主動回報、擴充需同意（repo 開發輔助工具） | `task-team-thinking-depth`（R9a 手動採納，2026-10-19） | [spec.md](task-team/spec.md) |
 
 規則見 [規格生命週期](../governance/policy/specification-lifecycle.md)，使用範圍見 [ADR-0002](../architecture/decisions/0002-migration-delivery-scope.md)。

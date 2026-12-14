@@ -86,6 +86,10 @@ test('start launches the PM and ensures exactly one background watcher (reused o
     const again = await ensureBackgroundWatcher(teamDir, { interval: 5 });
     assert.equal(again.reused, true);
     assert.equal(again.pid, result.watcher.pid, 'no second watcher');
+    const resumed = await main(['resume', '--team-dir', teamDir, '--interval', '5']);
+    assert.equal(resumed.watcher.reused, true);
+    assert.equal(resumed.watcher.pid, result.watcher.pid);
+    assert.equal(resumed.pmLaunchIssue, null);
     assert.equal(world.gridCalls.length, 1, 'only the PM pane exists');
   } finally { await stopAndWait(teamDir, result?.watcher?.pid); }
 }));

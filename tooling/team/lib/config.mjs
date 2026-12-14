@@ -6,6 +6,9 @@ const TEXT_FIELDS = ['displayName', 'purpose', 'instructions'];
 const LIST_FIELDS = ['responsibilities', 'deliverables'];
 // Only this metric is implemented; other units are rejected rather than misread as percent.
 export const SUPPORTED_METRICS = new Set(['quotaRemainingPercent']);
+const CODEX_EFFORTS = new Set(['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max']);
+const CLAUDE_EFFORTS = new Set(['low', 'medium', 'high', 'xhigh', 'max']);
+const GEMINI_LEVELS = new Set(['minimal', 'low', 'medium', 'high']);
 const has = (obj, key) => obj !== null && typeof obj === 'object' && Object.hasOwn(obj, key);
 
 export class ConfigError extends Error {
@@ -31,6 +34,25 @@ function validateEntry(entry, where, providers) {
   if (!t || typeof t.metric !== 'string' || typeof t.value !== 'number' || !Number.isFinite(t.value)) throw new ConfigError('MODEL_ENTRY_INVALID_THRESHOLD', where);
   if (!SUPPORTED_METRICS.has(t.metric)) throw new ConfigError('MODEL_ENTRY_UNSUPPORTED_METRIC', `${where} ${t.metric}`);
   if (t.value > 100) throw new ConfigError('MODEL_ENTRY_INVALID_THRESHOLD', `${where} percent > 100`);
+  if (has(entry, 'thinking')) validateThinking(entry.thinking, providers[entry.provider].cli, where);
+}
+
+function validateThinking(thinking, cli, where) {
+  if (!thinking || typeof thinking !== 'object' || Array.isArray(thinking)) throw new ConfigError('MODEL_THINKING_INVALID', where);
+  const keys = Object.keys(thinking);
+  if (cli === 'claude' || cli === 'codex') {
+    if (keys.length !== 1 || keys[0] !== 'effort') throw new ConfigError('MODEL_THINKING_UNSUPPORTED', `${where} ${cli} expects only thinking.effort`);
+    const supported = cli === 'claude' ? CLAUDE_EFFORTS : CODEX_EFFORTS;
+    if (!supported.has(thinking.effort)) throw new ConfigError('MODEL_THINKING_EFFORT_INVALID', `${where} ${cli}`);
+    return;
+  }
+  if (cli === 'gemini') {
+    if (keys.length !== 1 || !['level', 'budgetTokens'].includes(keys[0])) throw new ConfigError('MODEL_THINKING_UNSUPPORTED', `${where} Gemini expects thinking.level or thinking.budgetTokens`);
+    if (has(thinking, 'level') && !GEMINI_LEVELS.has(thinking.level)) throw new ConfigError('MODEL_THINKING_LEVEL_INVALID', `${where} Gemini`);
+    if (has(thinking, 'budgetTokens') && (!Number.isSafeInteger(thinking.budgetTokens) || thinking.budgetTokens < -1)) throw new ConfigError('MODEL_THINKING_BUDGET_INVALID', `${where} Gemini`);
+    return;
+  }
+  throw new ConfigError('MODEL_THINKING_PROVIDER_UNSUPPORTED', `${where} ${String(cli)}`);
 }
 
 export function validateConfig(config) {

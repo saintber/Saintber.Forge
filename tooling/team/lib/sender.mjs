@@ -157,13 +157,19 @@ export async function deliver({ teamDir, teamId, items, resolveTarget, herdr, no
   return { results, verified };
 }
 
-// PM confirms receipt. Unknown ids are reported, not invented.
-export function acknowledge(teamDir, ids, now) {
+// PM confirms receipt. A queued/failed/uncertain event can be received by reading the durable
+// inbox, but that path must be explicit and is never misreported as a pane delivery.
+export function acknowledge(teamDir, ids, now, { viaInbox = false, inboxIds = new Set() } = {}) {
   return mutate(teamDir, data => {
-    const out = { received: [], unknown: [] };
+    const out = { received: [], unknown: [], needsInbox: [] };
     for (const id of ids) {
       const rec = data.records[id];
       if (!rec) { out.unknown.push(id); continue; }
+      if (rec.state === 'received') { out.received.push(id); continue; }
+      if (rec.kind !== 'event' || rec.state === 'sending' || rec.state === 'local' || (rec.state !== 'sent' && !viaInbox) || (viaInbox && !inboxIds.has(id))) {
+        out.needsInbox.push(id); continue;
+      }
+      rec.receivedVia = viaInbox ? 'inbox' : 'pane-confirmed';
       rec.state = 'received'; rec.receivedAt = rec.receivedAt ?? now; out.received.push(id);
     }
     return out;

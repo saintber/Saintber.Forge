@@ -60,6 +60,28 @@ test('start succeeded but the call was interrupted: rerun recognises its own age
   assert.equal(m.agent.kind, 'claude');
 }));
 
+test('our pane disappeared before any session was recorded: a fresh pane is rebuilt and the start is not duplicated', async () => tempDir(async dir => {
+  const { world, store, providerState, teamDir } = await ready(dir);
+  world.failAfterStart = true;
+  await assert.rejects(launchMember(store, world.herdr, 'PM-1', { teamDir, providerState, waitSessionMs: 100, ...fast }), /HERDR_TIMEOUT/);
+  const lost = store.read().members['PM-1'].paneId;
+  world.panes.splice(world.panes.findIndex(x => x.pane_id === lost), 1); // the user closed it
+  world.failAfterStart = false;
+  const m = await launchMember(store, world.herdr, 'PM-1', { teamDir, providerState, waitSessionMs: 500, ...fast });
+  assert.equal(m.launch.step, 'prompted');
+  assert.notEqual(m.paneId, lost, 'a new pane, never the lost one');
+  assert.deepEqual(m.launch.lostPanes, [lost]);
+  assert.equal(m.launch.startIntent.paneId, m.paneId, 'intent re-journaled for the new pane');
+}));
+
+test('a lost pane whose agent session was already recorded is still refused (no silent restart)', async () => tempDir(async dir => {
+  const { world, store, providerState, teamDir } = await ready(dir);
+  await launchMember(store, world.herdr, 'PM-1', { teamDir, providerState, waitSessionMs: 500, ...fast });
+  store.update(s => { s.members['PM-1'].launch.step = 'pane-created'; });
+  world.panes.splice(world.panes.findIndex(x => x.pane_id === store.read().members['PM-1'].paneId), 1);
+  await assert.rejects(launchMember(store, world.herdr, 'PM-1', { teamDir, providerState, waitSessionMs: 100, ...fast }), /MEMBER_PANE_MISSING/);
+}));
+
 test('an agent we did not start (no journaled intent for this pane) is never adopted', async () => tempDir(async dir => {
   const { world, store, providerState, teamDir } = await ready(dir);
   // Create the pane through the normal path, then put someone else's agent into it.

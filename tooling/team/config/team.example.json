@@ -184,6 +184,9 @@
         {
           "provider": "gemini",
           "model": "gemini-3-pro-preview",
+          "thinking": {
+            "level": "high"
+          },
           "enabled": false,
           "remainingThreshold": {
             "metric": "quotaRemainingPercent",
@@ -218,6 +221,9 @@
         {
           "provider": "codex",
           "model": "gpt-6.1-sol",
+          "thinking": {
+            "effort": "high"
+          },
           "enabled": true,
           "remainingThreshold": {
             "metric": "quotaRemainingPercent",

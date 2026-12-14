@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "status": "project-config",
-  "note": "本專案 task-team 組態（使用者所稱 team-work）。Claude 為主要工作主力：PM、需求分析、設計與實作；獨立審閱優先 Codex，最後備援 Claude。所有 Claude 門檻為 -1：不因低餘額遷移，真配額耗盡時等待。模型 ID 沿用已交付範例中的公司 CLI 技術名稱，不使用已知受阻的 Sonnet 5 條目。",
+  "note": "本專案 task-team 組態（team-work）。PM、分析、審閱與設計角色先用 Codex，依角色門檻轉用唯一的 Claude 備援；PG 只用公司 Claude。PM 的 Claude 只在 Codex 真上限或不可啟動時使用。Claude 一律列最後、門檻 -1，不會再往後遷移。Codex 門檻保留個人額度給 PM 與重要審閱；Claude 使用公司額度，PM 仍需控制派工與並行數。正門檻只在可靠數字餘額可得時提前切換；權限錯誤不觸發模型遷移。公司模型 ID 沿用現有 CLI 名稱，不使用已知受阻的 Sonnet 5；Gemini 保持停用。",
   "coordination": {
     "pmRoleId": "PM",
     "userContact": "pm-only",
@@ -86,6 +86,9 @@
   "defaultModel": {
     "provider": "claude",
     "model": "azure_ai/claude-sonnet-5-5[1m]",
+    "thinking": {
+      "effort": "medium"
+    },
     "enabled": true,
     "remainingThreshold": {
       "metric": "quotaRemainingPercent",
@@ -103,7 +106,7 @@
         "現有團隊不足時向使用者提出擴充提案",
         "核對完成條件並驗收交付"
       ],
-      "instructions": "只有你和使用者溝通。追加角色或成員前先向使用者提案並取得同意。不自行修改模型清單或門檻。",
+      "instructions": "只有你和使用者溝通。追加角色或成員前先向使用者提案並取得同意。不自行修改模型清單或門檻。Claude 使用公司額度，依任務必要性派工，避免多個 Claude 成員重複處理同一內容或無必要地長時間並行。",
       "deliverables": [
         "團隊與派工紀錄",
         "裁決請求與使用者答覆",
@@ -112,8 +115,35 @@
       "enabled": true,
       "models": [
         {
+          "provider": "codex",
+          "model": "gpt-6.1-sol",
+          "thinking": {
+            "effort": "medium"
+          },
+          "enabled": true,
+          "remainingThreshold": {
+            "metric": "quotaRemainingPercent",
+            "value": 20
+          }
+        },
+        {
+          "provider": "codex",
+          "model": "gpt-6.1-sol",
+          "thinking": {
+            "effort": "low"
+          },
+          "enabled": true,
+          "remainingThreshold": {
+            "metric": "quotaRemainingPercent",
+            "value": 0
+          }
+        },
+        {
           "provider": "claude",
-          "model": "azure_ai/claude-sonnet-5-5[1m]",
+          "model": "azure_ai/claude-opus-5-5[1m]",
+          "thinking": {
+            "effort": "medium"
+          },
           "enabled": true,
           "remainingThreshold": {
             "metric": "quotaRemainingPercent",
@@ -137,8 +167,35 @@
       "enabled": true,
       "models": [
         {
+          "provider": "codex",
+          "model": "gpt-6.1-sol",
+          "thinking": {
+            "effort": "high"
+          },
+          "enabled": true,
+          "remainingThreshold": {
+            "metric": "quotaRemainingPercent",
+            "value": 70
+          }
+        },
+        {
+          "provider": "codex",
+          "model": "gpt-6.1-sol",
+          "thinking": {
+            "effort": "medium"
+          },
+          "enabled": true,
+          "remainingThreshold": {
+            "metric": "quotaRemainingPercent",
+            "value": 50
+          }
+        },
+        {
           "provider": "claude",
           "model": "azure_ai/claude-opus-5-5[1m]",
+          "thinking": {
+            "effort": "medium"
+          },
           "enabled": true,
           "remainingThreshold": {
             "metric": "quotaRemainingPercent",
@@ -164,15 +221,33 @@
         {
           "provider": "codex",
           "model": "gpt-6.1-sol",
+          "thinking": {
+            "effort": "high"
+          },
           "enabled": true,
           "remainingThreshold": {
             "metric": "quotaRemainingPercent",
-            "value": 40
+            "value": 55
+          }
+        },
+        {
+          "provider": "codex",
+          "model": "gpt-6.1-sol",
+          "thinking": {
+            "effort": "medium"
+          },
+          "enabled": true,
+          "remainingThreshold": {
+            "metric": "quotaRemainingPercent",
+            "value": 20
           }
         },
         {
           "provider": "claude",
           "model": "azure_ai/claude-opus-5-5[1m]",
+          "thinking": {
+            "effort": "medium"
+          },
           "enabled": true,
           "remainingThreshold": {
             "metric": "quotaRemainingPercent",
@@ -195,8 +270,35 @@
       "enabled": true,
       "models": [
         {
+          "provider": "codex",
+          "model": "gpt-6.1-sol",
+          "thinking": {
+            "effort": "high"
+          },
+          "enabled": true,
+          "remainingThreshold": {
+            "metric": "quotaRemainingPercent",
+            "value": 65
+          }
+        },
+        {
+          "provider": "codex",
+          "model": "gpt-6.1-sol",
+          "thinking": {
+            "effort": "medium"
+          },
+          "enabled": true,
+          "remainingThreshold": {
+            "metric": "quotaRemainingPercent",
+            "value": 40
+          }
+        },
+        {
           "provider": "claude",
           "model": "azure_ai/claude-sonnet-5-5[1m]",
+          "thinking": {
+            "effort": "high"
+          },
           "enabled": true,
           "remainingThreshold": {
             "metric": "quotaRemainingPercent",
@@ -221,15 +323,33 @@
         {
           "provider": "codex",
           "model": "gpt-6.1-sol",
+          "thinking": {
+            "effort": "high"
+          },
           "enabled": true,
           "remainingThreshold": {
             "metric": "quotaRemainingPercent",
-            "value": 40
+            "value": 55
+          }
+        },
+        {
+          "provider": "codex",
+          "model": "gpt-6.1-sol",
+          "thinking": {
+            "effort": "medium"
+          },
+          "enabled": true,
+          "remainingThreshold": {
+            "metric": "quotaRemainingPercent",
+            "value": 20
           }
         },
         {
           "provider": "claude",
           "model": "azure_ai/claude-opus-5-5[1m]",
+          "thinking": {
+            "effort": "medium"
+          },
           "enabled": true,
           "remainingThreshold": {
             "metric": "quotaRemainingPercent",
@@ -255,6 +375,9 @@
         {
           "provider": "claude",
           "model": "azure_ai/claude-sonnet-5-5[1m]",
+          "thinking": {
+            "effort": "medium"
+          },
           "enabled": true,
           "remainingThreshold": {
             "metric": "quotaRemainingPercent",
@@ -264,18 +387,55 @@
       ]
     },
     "QA": {
-      "displayName": "品質驗證（停用示例）",
-      "purpose": "未啟用的可編輯擴充示例；不是已批准加入任何團隊的成員。",
+      "displayName": "品質驗證（停用）",
+      "purpose": "預備的獨立驗證角色；尚未獲准加入任何團隊。",
       "responsibilities": [
         "依驗收情境做獨立驗證",
         "回報缺陷與重現步驟"
       ],
-      "instructions": "僅示範角色定義格式；啟用與加入團隊須依擴充流程取得使用者同意。",
+      "instructions": "啟用與加入團隊須依擴充流程取得使用者同意；發現缺陷時附重現步驟並回報 PM。",
       "deliverables": [
         "驗證報告"
       ],
       "enabled": false,
-      "models": []
+      "models": [
+        {
+          "provider": "codex",
+          "model": "gpt-6.1-sol",
+          "thinking": {
+            "effort": "high"
+          },
+          "enabled": true,
+          "remainingThreshold": {
+            "metric": "quotaRemainingPercent",
+            "value": 55
+          }
+        },
+        {
+          "provider": "codex",
+          "model": "gpt-6.1-sol",
+          "thinking": {
+            "effort": "medium"
+          },
+          "enabled": true,
+          "remainingThreshold": {
+            "metric": "quotaRemainingPercent",
+            "value": 20
+          }
+        },
+        {
+          "provider": "claude",
+          "model": "azure_ai/claude-sonnet-5-5[1m]",
+          "thinking": {
+            "effort": "medium"
+          },
+          "enabled": true,
+          "remainingThreshold": {
+            "metric": "quotaRemainingPercent",
+            "value": -1
+          }
+        }
+      ]
     }
   }
 }

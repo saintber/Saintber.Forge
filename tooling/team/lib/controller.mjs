@@ -10,7 +10,7 @@ import { scanOutboxes } from './outbox.mjs';
 import { register, deliver, loadDelivery, stateOf } from './sender.mjs';
 import { applyEvent, overdue, modelEntry, currentPm, migrateMember, closeForming, TeamError } from './team.mjs';
 import { resolveSpace, resolveTab, paneName, agentName } from './herdr.mjs';
-import { launchArgs, modelMatches } from './providers.mjs';
+import { launchArgs, modelMatches, geminiSystemDefaults } from './providers.mjs';
 import { fileURLToPath } from 'node:url';
 import { notifyCommandLine, sessionSettings } from './permissions.mjs';
 import { commandLine, DEFAULT_SHELL } from './commandline.mjs';
@@ -180,7 +180,21 @@ async function launchMemberBody(store, herdr, memberId, { teamDir, providerState
   state = store.read(); member = state.members[memberId];
   if (member.launch.step === 'pane-created') {
     const pane = await herdr.pane(member.paneId);
-    if (!pane) throw new TeamError('MEMBER_PANE_MISSING', member.paneId);
+    if (!pane) {
+      // Our own pane is provably gone (herdr said not-found) and no agent session was ever recorded:
+      // nothing can be adopted or started twice there. Rebuild a fresh pane and rerun the normal
+      // ownership proof; the missing pane and its start journal are never reused.
+      if (member.agent?.session) throw new TeamError('MEMBER_PANE_MISSING', member.paneId);
+      const lostPane = member.paneId;
+      store.update(s => {
+        const m = s.members[memberId];
+        m.launch.step = 'pane-requested'; m.launch.lostPanes = [...(m.launch.lostPanes ?? []), lostPane];
+        delete m.launch.startIntent; delete m.launch.error;
+        if (m.reservedPaneId === lostPane) delete m.reservedPaneId;
+        m.paneId = null;
+      });
+      return launchMemberBody(store, herdr, memberId, { teamDir, providerState, prompt, env, waitSessionMs, waitSessionPollMs });
+    }
     const intent = member.launch.startIntent; // journaled BEFORE the start call
     if (pane.agent) {
       // An agent is already in this pane. It is ours in exactly two cases:
@@ -198,6 +212,10 @@ async function launchMemberBody(store, herdr, memberId, { teamDir, providerState
       if (ready.ok !== true) { store.update(s => { s.members[memberId].launch.error = ready.reason; }); throw new TeamError('PROVIDER_NOT_READY', `${entry.provider}: ${ready.reason}`); }
       const provider = state.config.providers[entry.provider];
       const settingsFile = provider.cli === 'claude' ? writeSessionSettings(teamDir, state, memberId) : undefined;
+      if (provider.cli === 'gemini') {
+        const defaultsFile = writeGeminiDefaults(store, memberId, entry);
+        if (defaultsFile) await herdr.setGeminiDefaults(member.paneId, defaultsFile);
+      }
       const { kind, args } = launchArgs(provider, entry, { settingsFile });
       // Journal first: a crash right after a successful start can then be recognised and resumed.
       store.update(s => { s.members[memberId].launch.startIntent = { agentName: member.agentName, kind, paneId: member.paneId, sessionBefore: null, at: new Date().toISOString() }; });
@@ -228,6 +246,15 @@ async function launchMemberBody(store, herdr, memberId, { teamDir, providerState
 function writeSessionSettings(teamDir, state, memberId) {
   const file = path.join(teamDir, 'sessions', `${memberId}.settings.json`);
   writeAtomic(file, JSON.stringify(sessionSettings({ teamDir, memberId }), null, 2) + '\n');
+  return file;
+}
+
+function writeGeminiDefaults(store, memberId, entry) {
+  const settings = geminiSystemDefaults(entry);
+  if (!settings) return null;
+  const memberHash = createHash('sha256').update(memberId).digest('hex').slice(0, 16);
+  const file = store.path('provider-settings', 'gemini', `${memberHash}.json`);
+  writeAtomic(file, JSON.stringify(settings, null, 2) + '\n');
   return file;
 }
 

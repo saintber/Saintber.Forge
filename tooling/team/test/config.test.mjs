@@ -78,3 +78,28 @@ test('unsupported metrics, out-of-range percents and inherited names are rejecte
   assert.equal(code(() => validateConfig(config)), 'PM_ROLE_NOT_DEFINED');
   assert.equal(code(() => effectiveModels(example(), 'constructor')), 'ROLE_NOT_DEFINED');
 });
+
+test('thinking depth is optional and validates provider-specific shapes', () => {
+  const config = example();
+  validateConfig(config); // no thinking values preserves the native CLI default
+  config.defaultModel.thinking = { effort: 'high' };
+  config.roles.PM.models[0].thinking = { effort: 'xhigh' };
+  config.roles.SA1.models.find(m => m.provider === 'codex').thinking = { effort: 'high' };
+  config.roles.SA1.models.find(m => m.provider === 'gemini').thinking = { level: 'medium' };
+  validateConfig(config);
+});
+
+test('thinking depth rejects unsupported fields, values and malformed Gemini budgets', () => {
+  let config = example(); config.roles.PM.models[0].thinking = { effort: 'ultracode' };
+  assert.equal(code(() => validateConfig(config)), 'MODEL_THINKING_EFFORT_INVALID');
+  config = example(); config.roles.PG.models[0].thinking = { level: 'high' };
+  assert.equal(code(() => validateConfig(config)), 'MODEL_THINKING_UNSUPPORTED');
+  config = example(); config.roles.SA1.models.find(m => m.provider === 'gemini').thinking = { level: 'xhigh' };
+  assert.equal(code(() => validateConfig(config)), 'MODEL_THINKING_LEVEL_INVALID');
+  config = example(); config.roles.SA1.models.find(m => m.provider === 'gemini').thinking = { budgetTokens: 10.5 };
+  assert.equal(code(() => validateConfig(config)), 'MODEL_THINKING_BUDGET_INVALID');
+  config = example(); config.roles.SA1.models.find(m => m.provider === 'gemini').thinking = { level: 'high', budgetTokens: 1024 };
+  assert.equal(code(() => validateConfig(config)), 'MODEL_THINKING_UNSUPPORTED');
+  config = example(); config.roles.PM.models[0].thinking = { effort: 'high', level: 'high' };
+  assert.equal(code(() => validateConfig(config)), 'MODEL_THINKING_UNSUPPORTED');
+});

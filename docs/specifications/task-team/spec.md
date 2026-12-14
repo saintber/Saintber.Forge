@@ -77,8 +77,8 @@ evidence-note: 依 POL-SPEC-001 R9a 手動採納（流程 A，直接開發）；
 **REQ-TT-040 主動回報與事件格式。** 角色先把事件存入自己的 outbox，再由固定 notify 提交已存在的事件；輔助函式與技能範例產生的事件含 `schemaVersion`、`createdAt`、`teamId`、`memberId`、`eventId`、`type`、`summary`。**實際被校驗並拒絕的欄位**是：`teamId`、`memberId`、`eventId`（須與檔名一致且符合格式）、`type`（須為已知類型）、`summary`（非空、≤2000 字）、`paths`（若有須為字串陣列），以及 `message` 的 `to`、`checkpoint` 的單一路徑；**`schemaVersion` 與 `createdAt` 目前不被校驗**，缺少它們的事件不會因此被拒絕。notify 在讀檔前先驗證成員與事件 id，拒絕穿越與 junction。
 - 證據：**A**（`entry.test.mjs`、`runtime.test.mjs`、`store.test.mjs`）
 
-**REQ-TT-041 投遞 journal。** `queued → sending → sent → received`；`sent` 不等於 `received`；PM 非 `idle`／`done` 時不送；送前記錄真實目標；逾時或未分類錯誤為 `uncertain`，不盲目重送，只有 PM 決定 resend／drop；並行 tick 不重複送出。
-- 證據：**A**（`integration.test.mjs`、`runtime.test.mjs`）
+**REQ-TT-041 投遞 journal。** pane 通知的正常路徑為 `queued → sending → sent → received`；PM 從持久 inbox 實際讀取後，也可使尚未送達的事件以 `receivedVia=inbox` 進入 `received`，不補造 pane 的 `sentAt`。`sent` 不等於 `received`；PM 非 `idle`／`done` 時不送；送前記錄真實目標；逾時或未分類錯誤為 `uncertain`，不盲目重送，只有 PM 決定 resend／drop；並行 tick 不重複送出。
+- 證據：**A**（`integration.test.mjs`、`runtime.test.mjs`、`inbox.test.mjs`）
 
 **REQ-TT-042 期限。** 計時只在 journal 記錄「已送出」之後開始。`ack` 期限從**送出**起算；`progress` 期限從 **`ack`** 起算，之後從**上一次 `progress`／`milestone`** 起算（尚未 `ack` 時只看 `ack` 與 `hardNoReport`）；`hardNoReport` 從送出起算，之後從上一次**實質回報**（`progress`、`checkpoint`、`milestone`、`blocked`、`decision-needed`、`completed`、`handoff`、`waiting-for-quota`）起算，或到 PM 明確延長為止。heartbeat 與用量更新不重設 hard 期限；`completed` 不是驗收通過。
 - 證據：**A**（`team.test.mjs`、`integration.test.mjs`）
@@ -88,6 +88,9 @@ evidence-note: 依 POL-SPEC-001 R9a 手動採納（流程 A，直接開發）；
 
 **REQ-TT-044 事件可重放。** 事件以 journal 套用一次；單一壞事件不阻擋其餘；沒有 `taskId` 的 `completed` 不更新派工。
 - 證據：**A**（`integration.test.mjs`）
+
+**REQ-TT-045 PM 持久收件匣。** `inbox` 唯讀列出有效的 PM outbox 事件與投遞狀態，即使 pane 通知仍為 `queued`／`uncertain`，或 watcher 停止而尚未登記（`unregistered`），也可讀；heartbeat 不列為 PM 待辦；不觸發 Herdr prompt、不自動確認。一般 `ack` 只確認已 `sent` 的事件；PM 讀完 inbox 後明示 `ack --via-inbox` 才能確認未送達事件，必要時先登記 journal，記錄 `receivedVia=inbox`；非 PM 收件或仍在 `sending` 的項目不可用此方式確認。PM 每回合與交付前檢查 `status.attention` 與 inbox 為技能規則，AI 是否遵循尚未端對端驗證。
+- 證據：CLI／收件狀態 **A**（`inbox.test.mjs`）；AI 遵循 **S**（`tooling/skills/task-team/SKILL.md`）。
 
 ### 權限與命令列
 
@@ -114,12 +117,17 @@ evidence-note: 依 POL-SPEC-001 R9a 手動採納（流程 A，直接開發）；
 **REQ-TT-063 唯一的 watcher。** `start` 預設確保一個隱藏的背景 watcher；owner 以短鎖與 nonce 登記，兩個程序競爭只有一個成為 owner；停止為 graceful，不終止不明 PID。
 - 證據：**A**（`entry.test.mjs`、`runtime.test.mjs`）
 
+**REQ-TT-064 重開機後明示恢復監控。** `resume --team-dir` 沿用或啟動唯一 watcher，回報 PM 啟動異常與持久 inbox 待讀事件數；不自動重建 PM pane。`status.pmLaunchIssue` 對尚未 `prompted` 的 PM 明示啟動未完成。watcher 不由 OS 自動啟動，重新進入團隊的入口或 PM 須執行 `resume`。
+- 證據：**A**（`entry.test.mjs`、`inbox.test.mjs`）；重開機後人員是否執行 **S**（`tooling/skills/task-team/SKILL.md`）。
+
 ### 技能安裝
 
 **REQ-TT-070 三入口共用一份正本、本機安裝。** `tooling/skills/task-team/SKILL.md` 是唯一正本；`install.mjs` 產生 Codex（`.agents/skills/task-team/SKILL.md`）、Claude（`.claude/skills/task-team/SKILL.md`）與 Gemini（`.gemini/commands/task-team.toml`）三個入口與 registry；入口內的 `__TEAM_ROOT__` 換成來源 checkout 的絕對路徑（執行程式留在來源，來源搬動後需重裝）；不要求目標專案有 Hub 的 `AGENTS.md`、Policy 或 Spec Kit。用 hash 記錄自己產生的內容：重裝無變更時為 unchanged；**保留使用者的本機修改**（遇到改過的入口、非本安裝器產生的同名檔、損壞或外來的 registry 即拒絕，不覆蓋）；拒絕符號連結與 junction；不覆蓋上游 Spec Kit 檔；不安全的 Gemini 內插與格式錯誤的技能在寫入前被拒絕；中途失敗只還原本次寫入的入口；兩個安裝程序並行時序列化且結果一致。
 - 證據：**A**（`tooling/skills/task-team/install.test.mjs` 12 項；Codex 另以標準 TOML 解析確認 Gemini 入口、`{{args}}` 恰一個、無殘留占位符，並重裝確認 unchanged）。
 - **不代表**：三個 CLI 實際發現、載入或遵循這份技能（端對端未驗證）；Gemini CLI 沒有實機。
 
+**REQ-TT-071 思考深度為模型條目自己的可選設定。** `defaultModel` 與各角色模型項目可各自定義 provider-specific `thinking`；省略時不注入參數，保留 CLI／模型原生預設。Claude 與 Codex 使用 `thinking.effort`，Gemini 使用 `thinking.level` 或 `thinking.budgetTokens`（不可同時設定），並只對 task-team 自建 pane 的模型套用 per-model defaults。格式不符所屬 provider 時拒絕；task-team 不推斷特定模型是否支援該值、不改全域設定，也不啟用 CLI 自動 fallback。
+- 證據：**A**（`config.test.mjs`、`providers.test.mjs`、`integration.test.mjs` 的隔離 fake）；**—**（三家 CLI 的實機設定生效與模型相容性未驗證）。
 ## 實機驗證範圍與限制
 
 實機證據由 Codex 獨立執行，存放在其 `%TEMP%`，**未提交**；以下範圍不得擴大解讀。
@@ -133,3 +141,5 @@ evidence-note: 依 POL-SPEC-001 R9a 手動採納（流程 A，直接開發）；
 | Date | Change | Requirements | Summary | Archive |
 |---|---|---|---|---|
 | 2026-10-15 | task-team-design（流程 A，直接開發；R9a） | REQ-TT-001 – 003、010 – 016、020 – 022、030 – 032、040 – 044、050 – 052、060 – 063、070 | 首次採納：依已驗證的實作建立有效規格；證據等級逐條標示，實機範圍如實限制 | `docs/proposals/task-team-design.md` |
+| 2026-10-19 | task-team-thinking-depth（流程 A，直接開發；R9a） | REQ-TT-071 | 新增 per-model 思考深度組態與 Claude／Codex／Gemini CLI adapter；限制模型相容性與實機聲明 | `docs/proposals/task-team-thinking-depth.md` |
+| 2026-10-20 | task-team-durable-inbox（流程 A，直接開發；R9a） | REQ-TT-041、045、064 | PM 可從持久 inbox 接收排隊事件，保留接收來源；重啟後明示恢復唯一 watcher 並標出未完成的 PM 啟動 | `docs/proposals/task-team-durable-inbox.md` |

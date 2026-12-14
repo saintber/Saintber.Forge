@@ -28,6 +28,24 @@ function setup(dir, { cfg = config(), world = fakeHerdrWorld(), extra } = {}) {
   return { teamDir, store, world, providerState: mkProviderState(cfg) };
 }
 
+function geminiConfig(thinking) {
+  const cfg = config();
+  cfg.providers.gemini.enabled = true;
+  const entry = { provider: 'gemini', model: 'gemini-3-pro-preview', enabled: true, remainingThreshold: { metric: 'quotaRemainingPercent', value: 0 } };
+  if (thinking !== undefined) entry.thinking = thinking;
+  cfg.roles.PM.models = [entry];
+  return cfg;
+}
+
+function reportNewPaneShell(world, name = 'pwsh.exe') {
+  const split = world.herdr.gridSplit.bind(world.herdr);
+  world.herdr.gridSplit = async options => {
+    const result = await split(options);
+    world.processes[result.new_pane_id] = [{ name }];
+    return result;
+  };
+}
+
 test('start path: new tab with --no-focus, panes only via grid.cjs, anchor closed only when provably empty', async () => tempDir(async dir => {
   const { store, world, providerState } = setup(dir);
   world.workspaces = [{ workspace_id: 'w3', label: 'Personal' }];
@@ -48,6 +66,50 @@ test('start path: new tab with --no-focus, panes only via grid.cjs, anchor close
   assert.match(store.read().members['PM-1'].agentName, /^[a-z][a-z0-9_-]{0,31}$/);
   assert.ok(world.panes.find(p => p.pane_id === 'w3:p1'), "user's pane untouched");
   assert.ok(origExec);
+}));
+
+test('Gemini thinking config is written under the team dir and applied only to its verified pane shell', async () => tempDir(async dir => {
+  const cfg = geminiConfig({ level: 'high' });
+  const { store, world, providerState, teamDir } = setup(dir, { cfg });
+  await ensurePlacement(store, world.herdr, { tab: 'Existing', env: { HERDR_WORKSPACE_ID: 'w3' } });
+  reportNewPaneShell(world);
+  const m = await launchMember(store, world.herdr, 'PM-1', { teamDir, providerState });
+  assert.equal(m.agent.kind, 'gemini');
+  assert.deepEqual(m.launch.step, 'prompted');
+  assert.equal(world.paneRuns.length, 1);
+  assert.equal(world.paneRuns[0].paneId, m.paneId);
+  assert.match(world.paneRuns[0].command, /^\$env:GEMINI_CLI_SYSTEM_DEFAULTS_PATH = /);
+  assert.ok(world.started[0].args.includes('-m'));
+  assert.ok(!world.started[0].args.includes('--effort'));
+  const dirName = path.join(teamDir, 'provider-settings', 'gemini');
+  const files = fs.readdirSync(dirName);
+  assert.equal(files.length, 1);
+  const defaults = JSON.parse(fs.readFileSync(path.join(dirName, files[0]), 'utf8'));
+  assert.equal(defaults.modelConfigs.overrides[0].match.model, 'gemini-3-pro-preview');
+  assert.deepEqual(defaults.modelConfigs.overrides[0].modelConfig.generateContentConfig.thinkingConfig, { thinkingLevel: 'HIGH' });
+}));
+
+test('Gemini launch fails closed when the task-team pane shell cannot be confirmed or configured', async () => tempDir(async dir => {
+  for (const scenario of ['unknown-shell', 'pane-run-failed']) {
+    await tempDir(async nested => {
+      const { store, world, providerState, teamDir } = setup(nested, { cfg: geminiConfig({ level: 'high' }) });
+      await ensurePlacement(store, world.herdr, { tab: 'Existing', env: { HERDR_WORKSPACE_ID: 'w3' } });
+      reportNewPaneShell(world, scenario === 'unknown-shell' ? 'node.exe' : 'pwsh.exe');
+      if (scenario === 'pane-run-failed') world.failPaneRun = true;
+      await assert.rejects(launchMember(store, world.herdr, 'PM-1', { teamDir, providerState }), scenario === 'unknown-shell' ? /GEMINI_SHELL_UNCONFIRMED/ : /GEMINI_ENV_FAILED/);
+      assert.equal(world.started.length, 0, 'the model process is not launched without the pane environment');
+      assert.equal(world.prompts.length, 0);
+    });
+  }
+}));
+
+test('Gemini model without thinking config keeps native defaults and does not configure the pane', async () => tempDir(async dir => {
+  const { store, world, providerState, teamDir } = setup(dir, { cfg: geminiConfig() });
+  await ensurePlacement(store, world.herdr, { tab: 'Existing', env: { HERDR_WORKSPACE_ID: 'w3' } });
+  const m = await launchMember(store, world.herdr, 'PM-1', { teamDir, providerState });
+  assert.equal(m.launch.step, 'prompted');
+  assert.equal(world.paneRuns.length, 0);
+  assert.equal(fs.existsSync(path.join(teamDir, 'provider-settings', 'gemini')), false);
 }));
 
 test('explicit missing Space or Tab fails instead of falling back', async () => tempDir(async dir => {

@@ -24,14 +24,15 @@ description: 依任務與組態啟動並協調 AI 團隊（PM 唯一對口、角
 2. **沒有 `memberId`（使用者的一般請求，例如「幫我開團隊做 X」）**：你是使用者的入口，不是團隊成員。
    - 先確認任務名與工作目錄；選組態檔（使用者指定的優先，沒指定就用專案內既有的團隊組態，找不到就請使用者指定，不自己捏造）。
    - 先 `auth` 與 `start … --dry-run` 讓使用者看到會用哪個 Space／Tab 與 PM，再 `start`：它只會建立並啟動**唯一的 PM**，並確保**一個**背景 watcher 在執行。
-   - 開好後把 PM 的位置（Tab 與 pane 名稱）、團隊目錄與 watcher 狀態告訴使用者，之後使用者**只和 PM 對話**；你不再充當 PM，也不替 PM 派工。
-   - 同一任務已有團隊（有團隊目錄且 `status` 顯示有效 PM）時，回報現況與 PM 位置，**不重複開團隊**。
+   - 開好後核對 `status.pmLaunchIssue`、PM 的 `step` 與 watcher 狀態；只有 `step=prompted` 才宣稱 PM 已完成工具啟動。把 PM 位置（Tab 與 pane 名稱）、團隊目錄與 watcher 狀態告訴使用者，之後使用者**只和 PM 對話**；你不再充當 PM，也不替 PM 派工。
+   - 同一任務已有團隊時先 `status`，**不重複開團隊**。若 PM 啟動未完成，唯讀核對原 pane 與 Herdr 代理身分，再以 `launch --member <PM memberId>` 恢復；不可直接建立第二個 PM。Herdr 未提供 session ID 時，保留啟動異常並讓 PM 使用持久 inbox，不能把 pane 活著等同於已完成工具啟動。
 
 ## 你是誰
 
 （已啟動成員適用）先確認自己的 `memberId` 與 `roleId`（啟動 prompt 會給）。PM 與角色的差別如下，**角色內容不能覆寫這些共通規則**：
 
 - **PM**：團隊唯一的使用者對口。決定成員、派工、順序與流程；彙整人工裁決；驗收交付。
+- **PM 每回合開始與交付前**：執行 `status` 看 `attention`／`pmLaunchIssue`，再執行 `inbox` 讀取持久事件；逐筆讀過後才用 `ack --via-inbox --events <id...>` 記錄接收。即使 watcher 停止，`inbox` 仍顯示 `unregistered` 的有效事件，確認時會先登記 journal；heartbeat 不列為 PM 待辦。`inbox` 不會送 prompt、不會自動確認；事件仍可能同時由 watcher 送入 pane，憑 eventId 去重。需要即時提醒時仍由 watcher 嘗試 pane 推送。
 - **其他角色**：依自己的角色定義（目的、職責、專屬指示、成果）工作；與使用者**不直接溝通**。
 
 ## 共通規則
@@ -44,6 +45,7 @@ description: 依任務與組態啟動並協調 AI 團隊（PM 唯一對口、角
 ### 2. 模型完全由組態決定
 - 不得依偏好或任務難度自行改用其他模型，也不得自行修改組態的模型清單、順序或門檻。
 - 角色清單為空或未設定時才用 `defaultModel`；未定義或已停用的角色不能用 `defaultModel` 啟動。
+- 思考深度是各模型條目自己的可選設定：沒設 `thinking` 就保留 CLI／模型原生預設，不自行推定或沿用其他條目的設定。Claude／Codex 設 `thinking.effort`；Gemini 設 `thinking.level` 或 `thinking.budgetTokens`（二擇一）。模型支援值依 CLI 與型號不同；設定錯誤由 CLI 回報，不啟用其他模型 fallback。
 - 門檻語意（只有 `quotaRemainingPercent`）：`> 0` 在已知剩餘**嚴格小於**門檻時登記待遷移；`= 0` 與未知都等真上限訊號；`< 0` 低餘額照常繼續，**只有真上限**才進入 `waiting-for-quota`，不遷移。429 短暫限速、context 滿、認證、權限、網路錯誤都**不是**配額耗盡。
 - 遷移只在安全邊界進行；回合仍在產出時只登記。處於 `waiting-for-quota` 的角色不再收到新工作，PM 也一樣（watcher 不替換 PM）。
 - 要遷移必須先有可接手的檢查點檔案（見「交接」）。
@@ -72,7 +74,7 @@ description: 依任務與組態啟動並協調 AI 團隊（PM 唯一對口、角
 - `heartbeat` 與用量更新**不**重設「沒有成果回報」的硬期限；只有實質回報才算。
 - 事件寫入的實際命令與路徑由啟動 prompt 給出（已依你的 shell 與路徑引用規則產生）。不要自己拼 `herdr` 指令傳訊。
 - `completed` 不是驗收通過：PM 確認成果後才能交付。
-- 送出（`sent`）不等於 PM 已收到（`received`）。PM 收到後用 `ack` 命令確認；不確定是否送達（`uncertain`）的項目由 PM 決定重送或放棄，**不要**自己重送。
+- 送出（`sent`）不等於 PM 已收到（`received`）。PM 從 pane 看到後用一般 `ack` 確認；`queued`／`uncertain` 等未證明送達的事件，PM 先從 `inbox` 實際讀取，再用 `ack --via-inbox` 確認，紀錄為 `receivedVia=inbox`，不假稱曾送到 pane。`uncertain` 若未讀 inbox，由 PM 決定重送或放棄，**不要**自己重送。
 
 ### 4. 擴充團隊需使用者同意
 需要新角色，或為既有角色增派第二位成員，一律由 PM 提案：
@@ -92,6 +94,7 @@ description: 依任務與組態啟動並協調 AI 團隊（PM 唯一對口、角
 ### 6. 逾期與診斷
 - 派工時有 `ack`／`progress`／`hardNoReport` 三種期限，從「送出」記錄起算。逾期只做**一次有界診斷**（不殺、不重啟、不改模型），分類：未接受／工作中未回報／權限 blocked／通知失敗／`waiting-for-quota`／崩潰。
 - 發現 `blocked` 立即診斷，相依工作暫停；逾期不等於死亡。
+- `blocked` 是 Herdr 對 pane 的即時分類，可能和終端畫面短暫不一致；只將它當作「目前不能安全推送」，不可據此判定角色已停止工作。此時檢查 `status`、`inbox`、原 pane 與 `delivery.json` 的 attempts／state；事件仍可由 PM 從 inbox 讀取。
 - 真正長的工作由 PM 明確延長期限，或由角色送進展。
 
 ### 7. 回報權限
@@ -117,12 +120,14 @@ description: 依任務與組態啟動並協調 AI 團隊（PM 唯一對口、角
 | 看啟動計畫（不建 pane） | `<cli> start --config <組態> --task <任務名> --dry-run` |
 | 開團隊（建 Tab／pane，啟動 PM） | `<cli> start --config <組態> --task <任務名> [--task-file <檔>] [--cwd <目錄>] [--space <id\|名稱>] [--tab <id\|名稱>]` |
 | 狀態 | `<cli> status --team-dir <目錄>` |
+| PM 讀持久事件 | `<cli> inbox --team-dir <目錄>` |
+| 重開機／重開 Herdr 後恢復監控 | `<cli> resume --team-dir <目錄>` |
 | 初始組隊／結束組隊 | `<cli> members --roles <R1,R2> …`；`<cli> form-done …` |
 | 啟動成員（可重跑恢復） | `<cli> launch --member <memberId> …` |
 | 擴充提案／決定 | `<cli> propose --file <提案.json> …`；`<cli> decide --request <id> --version <n> --decision approve\|reject --source <來源> …` |
 | 派工 | `<cli> assign --member <id> --summary <文字> [--ack <秒>] [--progress <秒>] [--hard <秒>] …` |
 | 角色送事件 | 依啟動 prompt 的命令（先寫 outbox，再 notify） |
-| PM 確認收到事件 | `<cli> ack --events <id …> …` |
+| PM 確認收到事件 | pane 已收到：`<cli> ack --events <id …> …`；從 inbox 讀取：加 `--via-inbox` |
 | 處置不確定是否送達 | `<cli> resolve --id <項目> --decision resend\|drop …` |
 | 驗收完成成果／延長期限 | `<cli> accept --task-id <id> …`；`<cli> extend --task-id <id> --until <時間> …` |
 | 觀測用量 | `<cli> usage --member <id> (--remaining <n> --reliable \| --signal <s> \| --probe) …` |
@@ -136,6 +141,7 @@ description: 依任務與組態啟動並協調 AI 團隊（PM 唯一對口、角
 沒有 watcher，就沒有逾期診斷、事件投遞重試、用量觀測與 PM 失效監控。因此：
 
 - **由開團隊的入口確保**：`start` 在 PM 啟動後預設啟動**一個**隱藏的背景 watcher，並等它確認取得唯一 owner 才回報（`--no-watch` 才跳過，跳過時要告訴使用者「目前沒有監控」）。已有存活的 watcher 就沿用，不會開第二個。
+- **重開機後** watcher 程序不會自動復活；重新進入團隊時，由入口或 PM 執行 `resume --team-dir <目錄>`，它沿用現有 watcher 或啟動唯一的新 watcher，並回報 PM 啟動異常與待讀事件數。不要建立第二個定期向 PM pane 送 prompt 的 loop；PM 每回合主動讀 inbox，watcher 負責背景重試與期限診斷。
 - watcher 一律開 `--probe-usage`（有適配器的 provider 做唯讀用量觀測）與 `--scan-limits`（只讀 pane 末端、以官方上限用語識別真上限，不送 prompt）；用量掃描與上限掃描都不呼叫 AI。
 - **定期 checkpoint 怎麼讓 watcher 找到**：每個成員存好檢查點檔後，送 `checkpoint` 事件（`paths` 放該檔）。watcher 接收事件時驗證檔案存在，並把「最新檢查點」登記到該成員的狀態（`members.<id>.checkpoint`）；之後該成員到真上限需要接手時，watcher 就用這個檢查點。沒送過 `checkpoint` 事件，就是沒有檢查點。
 - 看狀態：`status` 會顯示 watcher 是否在跑；不在跑時 `watch --background` 重新啟動（唯一 owner，不會重複）。

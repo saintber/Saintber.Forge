@@ -4,11 +4,28 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { run } from './proc.mjs';
+import { quoteArg } from './commandline.mjs';
 
 export const GRID_SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../herdr/grid.cjs');
 
 export class HerdrError extends Error {
   constructor(code, detail) { super(`${code}${detail ? `: ${detail}` : ''}`); this.code = code; }
+}
+
+function shellName(processName) {
+  return String(processName ?? '').split(/[\\/]/).pop().replace(/\.exe$/i, '').toLowerCase();
+}
+
+export function geminiDefaultsCommand(shell, file) {
+  if (/[\r\n\0]/.test(file)) throw new HerdrError('GEMINI_DEFAULTS_PATH_INVALID');
+  if (shell === 'pwsh' || shell === 'powershell') return `$env:GEMINI_CLI_SYSTEM_DEFAULTS_PATH = ${quoteArg('powershell', file)}`;
+  if (shell === 'cmd') {
+    // cmd expands percent variables even inside quotes; refuse paths that could be reinterpreted.
+    if (/[%!\"]/.test(file)) throw new HerdrError('GEMINI_DEFAULTS_PATH_UNSAFE_FOR_CMD');
+    return `set "GEMINI_CLI_SYSTEM_DEFAULTS_PATH=${file}"`;
+  }
+  if (['bash', 'sh', 'zsh'].includes(shell)) return `export GEMINI_CLI_SYSTEM_DEFAULTS_PATH=${quoteArg('posix', file)}`;
+  throw new HerdrError('GEMINI_SHELL_UNSUPPORTED', shell);
 }
 
 // grid.cjs prints progress lines, then a pretty-printed JSON object last.
@@ -52,6 +69,24 @@ export function createHerdr({ exec, herdrBin = 'herdr', timeoutMs = 30000 } = {}
     async agent(target) { return (await call(['agent', 'get', target])).agent; },
     async agents() { return (await call(['agent', 'list'])).agents; },
     async processes(paneId) { return (await call(['pane', 'process-info', '--pane', paneId])).process_info; },
+    async setGeminiDefaults(paneId, file) {
+      const pane = await api.pane(paneId);
+      if (!pane) throw new HerdrError('GEMINI_PANE_MISSING', paneId);
+      if (pane.agent) throw new HerdrError('GEMINI_PANE_NOT_EMPTY', paneId);
+      const info = await api.processes(paneId);
+      const foreground = info?.foreground_processes;
+      if (!Array.isArray(foreground) || foreground.length === 0) throw new HerdrError('GEMINI_SHELL_UNCONFIRMED', paneId);
+      const names = foreground.map(p => shellName(p.name));
+      if (names.some(n => !['pwsh', 'powershell', 'cmd', 'bash', 'sh', 'zsh'].includes(n)) || new Set(names).size !== 1) {
+        throw new HerdrError('GEMINI_SHELL_UNCONFIRMED', names.join(','));
+      }
+      const shell = names[0];
+      const command = geminiDefaultsCommand(shell, file);
+      const r = await runner(herdrBin, ['pane', 'run', paneId, command], {});
+      if (r.timedOut) throw new HerdrError('GEMINI_ENV_TIMEOUT', paneId);
+      if (r.code !== 0) throw new HerdrError('GEMINI_ENV_FAILED', (r.stderr || r.stdout || '').trim().slice(0, 300));
+      return { shell };
+    },
     // Submission only: exit 0 means "sent", never "received".
     async prompt(target, text) {
       const r = await runner(herdrBin, ['agent', 'prompt', target, text], {});

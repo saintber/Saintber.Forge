@@ -8,7 +8,7 @@ export function fakeHerdrWorld() {
     workspaces: [{ workspace_id: 'w1', label: 'Main' }, { workspace_id: 'w3', label: 'Personal' }],
     tabs: [{ tab_id: 'w3:t1', label: 'Existing', workspace_id: 'w3' }],
     panes: [{ pane_id: 'w3:p1', tab_id: 'w3:t1', label: 'user', agent: 'claude', agent_status: 'idle' }],
-    prompts: [], gridCalls: [], closed: [], started: [], seq: 10,
+    prompts: [], gridCalls: [], paneRuns: [], closed: [], started: [], seq: 10,
     failGridOnce: false, gridCreatesThenFails: false, promptOutcome: () => 'sent', onPrompt: null, processes: {}, sessionDelayReads: 0, failAfterStart: false, gridDelayMs: 0, startDelayMs: 0,
   };
   const ok = result => ({ code: 0, stdout: JSON.stringify({ result }), stderr: '' });
@@ -42,6 +42,12 @@ export function fakeHerdrWorld() {
     if (key === 'pane get') { const p = world.panes.find(x => x.pane_id === rest[0]); return p ? ok({ pane: p }) : { code: 1, stdout: '', stderr: 'pane not found' }; }
     if (key === 'pane read') return { code: 0, stdout: world.panes.find(x => x.pane_id === rest[0])?.screen ?? '', stderr: '' };
     if (key === 'pane process-info') { const id = rest[rest.indexOf('--pane') + 1]; return ok({ process_info: { pane_id: id, foreground_processes: world.processes[id] ?? [] } }); }
+    if (key === 'pane run') {
+      const paneId = rest[0]; const command = rest.slice(1).join(' ');
+      world.paneRuns.push({ paneId, command });
+      if (world.failPaneRun) { world.failPaneRun = false; return { code: 1, stdout: '', stderr: 'pane run rejected' }; }
+      return ok({});
+    }
     if (key === 'pane close') { const closing = world.panes.find(p => p.pane_id === rest[0]); world.closed.push(rest[0]); world.panes = world.panes.filter(p => p.pane_id !== rest[0]);
       if (closing && !world.panes.some(p => p.tab_id === closing.tab_id)) { world.tabs = world.tabs.filter(t => t.tab_id !== closing.tab_id); world.closedTabs = [...(world.closedTabs ?? []), closing.tab_id]; }
       return ok({}); }
