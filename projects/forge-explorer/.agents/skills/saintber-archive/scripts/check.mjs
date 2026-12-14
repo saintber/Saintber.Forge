@@ -15,7 +15,7 @@ import { GitError, repoRoot } from "./lib/git.mjs";
 import { SafetyError, assertChangeId, within, assertNoLinks } from "./lib/safety.mjs";
 import { readWorkPackage, verificationPassed, adoptionState, AdoptError } from "./lib/workpackage.mjs";
 import { changeLogRows } from "./lib/requirements.mjs";
-import { draftStatus, statusKind, releaseRowsFor, withdrawRowsFor, transitionRowsFor, unreleasedItems, hasAnnotation, releaseRowNumbers, transitionPointsToArchive, sectionRows } from "./lib/draft.mjs";
+import { draftStatus, statusKind, releaseRowsFor, withdrawRowsFor, transitionRowsFor, unreleasedItems, hasAnnotation, sectionBody, findSection, releaseRowNumbers, transitionPointsToArchive, sectionRows, scopeEvidence, releasedScopes, annotationSections, annotationEvidence } from "./lib/draft.mjs";
 import { verifyArchiveReadonly, recordedArchiveStatus } from "./archive.mjs";
 
 export class CheckError extends Error {
@@ -117,7 +117,15 @@ function verificationRecord(projectRoot, files, topic) {
   }
   for (const f of files) {
     const t = read(f);
-    if (/^##\s+驗證紀錄/m.test(t)) candidates.push({ path: `${relOf(projectRoot, f)}（驗證紀錄章節）`, text: t.slice(t.search(/^##\s+驗證紀錄/m)) });
+    // 驗證紀錄章節：與章節分類同一個標題正規化（帶編號、括號、冒號、任何等級都辨識；「驗證流程設計」不是）；內文含其子章節（例如 Final Status）
+    // Final Status 常是與驗證紀錄同級的章節（## 驗證紀錄 之後的 ## Final Status），所以候選文字一併帶入它，不論它是子章節還是同級章節。
+    const body = sectionBody(t, "驗證紀錄");
+    if (body) {
+      const fsBody = sectionBody(t, "Final Status");
+      const fsHead = findSection(t, "Final Status");
+      const text = body.join("\n") + (fsBody && fsHead ? "\n## Final Status\n" + fsBody.join("\n") : "");
+      candidates.push({ path: `${relOf(projectRoot, f)}（驗證紀錄章節）`, text });
+    }
   }
   if (!candidates.length) return { ok: false, reason: "沒有驗證紀錄（verification.md 或稿件的「驗證紀錄」章節）" };
   // 結論只認權威位置，不是「任一行放行」：優先 ## Final Status 區段的第一個項目；沒有該區段才取第一個「結論／結果：」行。
@@ -126,11 +134,10 @@ function verificationRecord(projectRoot, files, topic) {
   const positive = /(完成|通過|Done)/i;
   const conclusionOf = (text) => {
     const lines = text.replace(/\r\n/g, "\n").split("\n");
-    const at = lines.findIndex((l) => /^##\s*Final Status\s*$/i.test(l));
-    if (at >= 0) {
-      let end = lines.length;
-      for (let k = at + 1; k < lines.length; k++) if (/^##\s/.test(lines[k])) { end = k; break; }
-      const first = lines.slice(at + 1, end).find((l) => /^\s*[-*]\s+\S/.test(l));
+    // Final Status 區段：與章節分類同一個標題正規化（任何等級、帶編號／括號／冒號都辨識）
+    const fs = sectionBody(text, "Final Status");
+    if (fs !== null) {
+      const first = fs.find((l) => /^\s*[-*]\s+\S/.test(l));
       return { found: true, text: first === undefined ? "" : first.replace(/^\s*[-*]\s+/, "").trim() };
     }
     const line = lines.find((l) => /^\s*(?:[-*]\s*)?\**(結論|結果)\**\s*[:：]/.test(l));
@@ -293,6 +300,29 @@ function checkChange({ projectRoot, change, purpose }) {
         if (!["released", "partial"].includes(statusKind(draftStatus(s.text)))) missing.push(`${s.file}：狀態`);
         if (!hasAnnotation(s.text, "發行", { rows: releaseRowNumbers(s.text, change) })) missing.push(`${s.file}：章節註記（需引用本 change 的發行列號）`);
         if (!transitionPointsToArchive(s.text, change)) missing.push(`${s.file}：轉換紀錄的目前位置未指向 archive/changes/${change}/`);
+        // 範圍核對（逐項）：本 change 承接的每個範圍都要有發行證據（缺發行範圍），發行的每個範圍都要在承接範圍內（範圍不一致）。
+        const ev = scopeEvidence(s.text, change);
+        if (ev === null) missing.push(`${s.file}：轉換紀錄沒有本 change 的「範圍」欄，無法核對發行範圍`);
+        else {
+          for (const c of ev.contradictions ?? []) missing.push(`${s.file}：尚未發行與發行事實矛盾：稿內「尚未發行」列出 ${JSON.stringify(c.text)}，但它屬於本 change 承接並已發行的範圍（他 change 承接或未被承接的範圍才可保持尚未發行）`);
+          for (const u of ev.uncovered) {
+            if (u.unreleased) missing.push(`${s.file}：稿內標示尚未發行：${JSON.stringify(u.item)}（轉換紀錄承接「整份」，不得在仍有尚未發行項目時 complete）`);
+            else if (u.reason && u.item !== "整份") missing.push(`${s.file}：整份承接未被涵蓋：稿內章節 ${JSON.stringify(u.item)} 沒有對應的發行紀錄列（轉換紀錄承接「整份」，需發行「整份」或涵蓋所有章節）`);
+            else missing.push(`${s.file}：缺發行範圍：轉換紀錄承接的 ${JSON.stringify(u.item)} 沒有對應的發行紀錄列`);
+          }
+          for (const x of ev.excess) missing.push(`${s.file}：範圍不一致：發行紀錄第 ${x.row} 列的已發行範圍 ${JSON.stringify(x.item)} 不在轉換紀錄承接的範圍 ${JSON.stringify(ev.transitionedText)} 內`);
+        }
+        // 章節核對（逐範圍，發行列號／範圍／所在章節綁成同一份證據）：每個已發行範圍的對應章節都要有註記，且註記引用涵蓋該範圍的發行列
+        const heldNotes = annotationSections(s.text, releasedScopes(s.text, change).map((x) => x.value));
+        for (const g of annotationEvidence(s.text, change)) {
+          const rows = g.expectedRows.map((n) => `第 ${n} 列`).join("、");
+          if (g.kind === "missing") {
+            const elsewhere = heldNotes.found.length && g.heading ? `；註記所在章節不對：註記在 ${heldNotes.found.map((x) => JSON.stringify(x)).join("、")}` : "";
+            missing.push(`${s.file}：缺章節註記：${JSON.stringify(g.heading ?? g.item)}（範圍 ${JSON.stringify(g.item)}）應有引用發行紀錄${rows}的註記${elsewhere}，應在 ${JSON.stringify(g.heading ?? g.item)} 下`);
+          } else {
+            missing.push(`${s.file}：列號不符：${JSON.stringify(g.heading)} 章節的註記引用第 ${g.actualRows.join("、")} 列，應為${rows}（範圍 ${JSON.stringify(g.item)}）`);
+          }
+        }
       }
     }
     return missing.length

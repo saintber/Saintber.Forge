@@ -1,6 +1,6 @@
 # saintber-archive 設計（採納與封存階段的技能）
 
-- 狀態：草稿（r9：已修 SD2 最後兩處措辭；待收尾）
+- 狀態：已實作（r9；已通過 SD2 獨立複驗 PASS，待收尾／提交與後續治理採納）
 - owner：Hub（saintber）
 - 目前決策：使用者已裁決（經 PM 轉述，2026-10-16）：
   1. 發行語意：archive 時 intent／design 至少標為「已採納／已發行」＝**實作完成的定版**；不是語意版本號、不是 release 號、不等同轉換或凍結。
@@ -12,7 +12,7 @@
   7. D7=O1：adopt／context 留在 Spec Kit 擴充；共用 lib 正本在 `tooling/lifecycle/lib/`，以 `sync.mjs` 複製到兩個來源樹並以測試比對一致（§2.3）。
   8. D8：同意移除 Hub 與 forge-explorer（claude／codex）的舊 `speckit-hub-archive` 入口，不留別名；先安裝新技能並驗證，實作前先保存安裝狀態與 `.registry`。
 - 本次範圍：本設計稿（技能行為、狀態標記格式、與既有指令關係、偏離偵測分工、安裝、測試、不做事項）。
-- 尚未實作：全部。本稿不修改既有腳本、技能或任何治理文件；ADR-0006 仍是 Proposed，不因本技能存在而生效。
+- 實作與驗證狀態（2026-12-14 更新）：本設計範圍已實作並通過全套自動化測試與 SD2 獨立複驗 **PASS**（詳見 [verification.md](../saintber-archive-delivery/verification.md)），目前待收尾／提交；未獨立驗證項目與已知限制見驗證紀錄。**ADR-0006 仍是 Proposed，不因本技能存在而生效。**
 
 ## 1. 問題與定位
 

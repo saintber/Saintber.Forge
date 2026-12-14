@@ -280,7 +280,9 @@ test("V3：封存完成後只更新一份來源稿就中斷 → resumable 且列
   write(project, "docs/proposals/intent-t/intent.md", `# i\n\n- 狀態：已實作（結案）\n\n## 轉換紀錄\n\n| 日期 | 範圍 | 對應 change | 目前位置 |\n|---|---|---|---|\n| 2026-10-10 | 整份 | 002-x | archive/changes/002-x/ |\n\n## 發行紀錄\n\n| 日期 | 已發行範圍 | 對應 change／實作 | 驗證紀錄 | baseline → 發行 commit | 有效規格 | 備註 |\n|---|---|---|---|---|---|---|\n${rel}\n\n> 已發行：2026-10-20，見「發行紀錄」第 1 列\n`);
   r = check({ change: "002-x", root: project });
   assert.equal(r.state, "resumable");
-  assert.deepEqual(r.resumable.missing.map((m) => m.split("：")[0]), Array(4).fill("docs/proposals/intent-t/design.md"));
+  const files = [...new Set(r.resumable.missing.map((m) => m.split("：")[0]))];
+  assert.deepEqual(files, ["docs/proposals/intent-t/design.md"], "缺項只來自還沒補記的 design.md，已補的 intent.md 不得出現");
+  assert.ok(r.resumable.missing.length >= 2, "design.md 缺多項時逐項列出");
   write(project, "docs/proposals/intent-t/design.md", fs.readFileSync(path.join(project, "docs/proposals/intent-t/intent.md"), "utf8"));
   r = check({ change: "002-x", root: project });
   assert.equal(r.state, "complete");
