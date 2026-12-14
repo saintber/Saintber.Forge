@@ -138,3 +138,6 @@ coverage/
 .agents/skills/task-team/
 .claude/skills/task-team/
 .gemini/commands/task-team.toml
+
+# task-team 本機執行狀態、事件與工作資料
+/.team/

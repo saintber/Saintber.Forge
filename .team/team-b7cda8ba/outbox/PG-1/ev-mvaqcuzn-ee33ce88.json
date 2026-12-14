@@ -1,9 +1,0 @@
-{
-  "type": "ack",
-  "summary": "收到 SD2-1 變異回饋：驗證結論改解析真正 Final Status/結論、B 補記核對本 change 的對應欄與註記列號與位置、A 採納路徑改邊界比對；每點加反例",
-  "schemaVersion": 1,
-  "teamId": "team-b7cda8ba",
-  "memberId": "PG-1",
-  "eventId": "ev-mvaqcuzn-ee33ce88",
-  "createdAt": "2026-10-16T08:53:14.340Z"
-}

@@ -1,9 +1,0 @@
-{
-  "type": "ack",
-  "summary": "收到 PM 決定：補做 G4（A 發行列範圍輸出、changed/candidates 範圍限縮）、回歸測試、全套重跑、第二輪逐字原始輸出、更新 verification.md",
-  "schemaVersion": 1,
-  "teamId": "team-b7cda8ba",
-  "memberId": "PG-1",
-  "eventId": "ev-mvapnlx6-4ba9f7c3",
-  "createdAt": "2026-10-16T08:33:36.187Z"
-}

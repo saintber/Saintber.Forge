@@ -1,4 +1,0 @@
-[task-team 派工 task-7] PM-1 派給 SD2-1：獨立審閱 PG-1 的 saintber-archive 實作與文件（唯讀；不改檔，問題直接質詢 PG-1 並通知 PM）。
-依據：docs/proposals/saintber-archive/design.md r9（你已審）；PG-1 最終檢查點 C:/Codes/Personal/Saintber.Forge/.team/team-b7cda8ba/work/checkpoint-pg1-final.md；驗證紀錄 docs/proposals/saintber-archive-delivery/verification.md。變更範圍用 git status/diff 看（Hub 與 projects/forge-explorer，未提交；忽略 .team/）。
-請核對：(1) 實作是否符合設計 r9 與使用者裁決（已發行定版語意、逐範圍、不限 Spec Kit、偏離提醒、D1 更名/D7 adopt 留擴充/D8 移除舊入口/D2/D4/D5/D6）；(2) V1–V10 是否都有對應測試，測試是否真能攔截缺陷（抽樣做變異檢查）；(3) 舊 88 項測試搬移後有無遺失（PG 報 hub 61、archive 50，請逐項比對舊清單與 backup-install）；(4) 產生物是否由安裝器產生、無手改；兩專案入口一致、核心受管檔 0/0；(5) 文件是否與實作相符、有無不實宣稱（Codex/Gemini 未實機驗證是否如實；ADR-0006 仍 Proposed 的註記）；(6) 對 saintber-intent/design 的連動修改（SKILL 第 4 點等）是否在設計內、有無超出範圍；(7) PG 自述補字 G1–G3 後未重跑行為驗收、G4 未做，評估是否影響交付。
-結果寫入 C:/Codes/Personal/Saintber.Forge/.team/team-b7cda8ba/work/review-sd2-impl.md；先 ack（taskId=task-7），完成送 completed。

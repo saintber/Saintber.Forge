@@ -1,8 +1,0 @@
-{
-  "at": "2026-10-16T08:44:04.208Z",
-  "checkSha": "355f7e6bea56bb18bb1f74d695a2780c088243799177655cf281c51c8ac8c02b",
-  "targetSha": "74c1ba7e2fb291d3c29024327ce26c9b92fae707e74ce7e05cd0228f6d3d756e",
-  "stillAnyPositiveConclusion": true,
-  "stillTopicIncludes": true,
-  "targetB": "if (change) {\n    const r = resolveProject({ project, cwd: path.resolve(root) });\n    return { mode: \"B\", projectRoot: r.projectRoot, projectId: r.projectId };\n  }\n  const r = resolveProposalProject({ root, project });\n  return { mode: \"A\", projectRoot: r.projectRoot, projectId: r.projectId };\n}\n\n/** 把 topic 或路徑解析成專案內的稿件檔案清單（越界與 symlink 檢查）。 */\nexport functi"
-}
