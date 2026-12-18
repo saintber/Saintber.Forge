@@ -35,6 +35,7 @@ POL-SEC-001 的「尚未涵蓋」列出 Hub 自身的安全責任（bootstrap �
 |---|---|---|
 | §13.6 的客製化正本與 `sync-speckit.mjs`、三種格式 | ADR-0001 決策 9：直接使用固定的上游版本，不維護客製化副本；整合是 Claude 與 Codex | POL-SPECKIT-001（「與設計快照的差異」） |
 | §4、§14.2 的 `scripts/release/` 附帶「僅 tag 觸發」「CI 完全唯讀」「pack 一律憑證」 | ADR-0001 決策 10：只核准「目錄與責任分工」 | POL-STRUCT-001 R9、POL-INVOKE-001（開頭聲明） |
+| §7.1、§7.2、§7.4–§7.6、§9.1、§9.3–§9.5、§14.1–§14.2、§17.1 #7/#8/#10/#12 的 git/release 先行通路、PowerShell wrapper、`prepare` 命令字串、`home/bin` 與 alias 管理 | [ADR-0007](../../architecture/decisions/0007-hub-cli-npm-distribution-and-contract-updates.md)（2026-12-18 拍板 C1–C8 與方案 A）：首版採 npm 優先與雙 bin、`bundled`/`release` 並存、結構化 `node`/`native` 入口與 `prepare`、第三方精確 tuple 同意與系統相依獨立授權 | POL-INVOKE-001（R2、R3、R5、R6、R9–R14） |
 
 ## Policy 清單
 
@@ -46,7 +47,7 @@ POL-SEC-001 的「尚未涵蓋」列出 Hub 自身的安全責任（bootstrap �
 | POL-DOC-001 | [documentation-governance.md](documentation-governance.md) | workspace | specify – adopt | 設計 §10、§12.2；憲章 IV、VI、VII；`proposals/` 與 R10 依 ADR-0003；R11 轉換紀錄依 ADR-0004；Intent 管理擴充列為 P1（ADR-0006 Proposed），R5 現行規則保持不變 |
 | POL-SPEC-001 | [specification-lifecycle.md](specification-lifecycle.md) | workspace | specify – adopt | 設計 §12 的展開；R9a 直接開發的採納依 ADR-0003 |
 | POL-SPECKIT-001 | [speckit-workflow.md](speckit-workflow.md) | workspace | 全部階段（選擇使用 Spec Kit 的工作） | 設計 §13；ADR-0001 決策 9；適用範圍與初始化時機依 ADR-0002、0003 |
-| POL-INVOKE-001 | [invocation-contract.md](invocation-contract.md) | distribution | specify – implement | 設計 §7、§8；**CLI 尚未實作，這是待實作去遵守的契約** |
+| POL-INVOKE-001 | [invocation-contract.md](invocation-contract.md) | distribution | specify – implement | 設計 §7、§8；依 [ADR-0007](../../architecture/decisions/0007-hub-cli-npm-distribution-and-contract-updates.md) 與 2026-12-18 拍板（C1–C8、方案 A）修訂至 R1–R14；**CLI 尚未實作，這是待實作去遵守的契約** |
 | POL-SEC-001 | [security-baseline.md](security-baseline.md) | distribution | plan, tasks, analyze, implement | 提煉自舊 Policy；Hub 自身的安全責任尚待補 |
 | POL-TEST-001 | [testing-governance.md](testing-governance.md) | workspace | plan, tasks, analyze, implement | 提煉自舊 Policy |
 | POL-DOD-001 | [implementation-definition-of-done.md](implementation-definition-of-done.md) | workspace | tasks, implement, analyze, adopt | 提煉自舊 Policy；R6a 來自憲章原則 VI 與使用者的明確指示；R7 路徑依已採納設計與 ADR-0003 |
