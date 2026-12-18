@@ -10,8 +10,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "5a3e559a1cf261410212c6035b388ec22019c20c161757c246deb86bfba38728",
-      "size": 4853
+      "sha256": "6086181992561e6058a6b402982d8247dd480e0346daec5216c0b86db9ecb3f9",
+      "size": 5855
     },
     {
       "path": "assets/probe-entry-0.1.0.tgz",
@@ -100,8 +100,8 @@
     },
     {
       "path": "src/commands/cache.mjs",
-      "sha256": "59d85b539536c772503a6dc871773fd4f24a023016fee1cd6a50f7cebf19e021",
-      "size": 4060
+      "sha256": "eebde994e5db46e8227ae3f8cd0714e193d987ce33dccb7a5c06cba0f025b7ca",
+      "size": 4813
     },
     {
       "path": "src/commands/config.mjs",

@@ -39,6 +39,17 @@ export async function runCacheCleanCommand({ parsed, home, io }) {
     const toolDir = path.join(home.entriesDir, toolId);
     if (!fs.existsSync(toolDir)) continue;
 
+    // 縱深防禦：先對 entries/<toolId> 本身做 lstat，若為 symlink / junction 一律保留不穿透
+    const toolDirStat = fs.lstatSync(toolDir);
+    if (toolDirStat.isSymbolicLink() || !toolDirStat.isDirectory()) {
+      preserved.push({
+        toolId,
+        path: toolDir,
+        reason: toolDirStat.isSymbolicLink() ? "symlink-preserved" : "unexpected-entry-node",
+      });
+      continue;
+    }
+
     if (globals.dryRun) {
       const digests = fs.readdirSync(toolDir);
       for (const digest of digests) {
@@ -54,6 +65,15 @@ export async function runCacheCleanCommand({ parsed, home, io }) {
 
     const lock = await acquireToolLock(home.locksDir, toolId);
     try {
+      const lockedToolStat = fs.lstatSync(toolDir);
+      if (lockedToolStat.isSymbolicLink() || !lockedToolStat.isDirectory()) {
+        preserved.push({
+          toolId,
+          path: toolDir,
+          reason: lockedToolStat.isSymbolicLink() ? "symlink-preserved" : "unexpected-entry-node",
+        });
+        continue;
+      }
       const digests = fs.readdirSync(toolDir);
       const activePtr = readActivePointer(home, toolId);
 

@@ -20,14 +20,16 @@ export function packAndSyncProbeEntry({ repoRoot = REPO_ROOT } = {}) {
   const catalogPath = path.join(repoRoot, "catalog", "index.json");
   let catalog = null;
   if (fs.existsSync(catalogPath)) {
+    let existing;
     try {
-      const existing = JSON.parse(fs.readFileSync(catalogPath, "utf8"));
-      if (existing && typeof existing === "object" && Array.isArray(existing.tools)) {
-        catalog = existing;
-      }
-    } catch {
-      catalog = null;
+      existing = JSON.parse(fs.readFileSync(catalogPath, "utf8"));
+    } catch (err) {
+      throw new Error(`無法解析既有 catalog/index.json（已中止，避免覆寫遺失資料）：${err.message}`);
     }
+    if (!existing || typeof existing !== "object" || Array.isArray(existing) || !Array.isArray(existing.tools)) {
+      throw new Error("既有 catalog/index.json 結構無效（缺少 tools 陣列），已中止避免靜默覆寫");
+    }
+    catalog = existing;
   }
 
   if (!catalog) {

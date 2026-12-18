@@ -746,6 +746,46 @@ test("B2, B3 & dry-run/uninstall/upgrade-active regressions", async () => {
     assert.equal(updatedCatalog.tools.length, 2);
     const other = updatedCatalog.tools.find((t) => t.toolId === "other-tool");
     assert.equal(other.versions["1.0.0"].revoked.reason, "keep-revoked");
+
+    // Defense-in-depth 1: malformed existing catalog/index.json throws and is NOT overwritten
+    const brokenRaw = "{ broken-json";
+    fs.writeFileSync(path.join(fakeRepo, "catalog", "index.json"), brokenRaw);
+    assert.throws(() => packAndSyncProbeEntry({ repoRoot: fakeRepo }), /無法解析既有 catalog/);
+    assert.equal(fs.readFileSync(path.join(fakeRepo, "catalog", "index.json"), "utf8"), brokenRaw);
+
+    const invalidToolsRaw = JSON.stringify({ schemaVersion: 1, tools: "not-an-array" });
+    fs.writeFileSync(path.join(fakeRepo, "catalog", "index.json"), invalidToolsRaw);
+    assert.throws(() => packAndSyncProbeEntry({ repoRoot: fakeRepo }), /缺少 tools 陣列/);
+    assert.equal(
+      fs.readFileSync(path.join(fakeRepo, "catalog", "index.json"), "utf8"),
+      invalidToolsRaw,
+    );
+
+    // Defense-in-depth 2: cache clean <tool> rejects symlink/junction on entries/<toolId> itself
+    const homeDirLink = path.join(tmp, "home-tool-link");
+    const extTarget = path.join(tmp, "ext-tool-target");
+    const extKeep = path.join(extTarget, "keep.txt");
+    fs.mkdirSync(extTarget, { recursive: true });
+    fs.writeFileSync(extKeep, "DO-NOT-DELETE");
+    const entriesParent = path.join(homeDirLink, "cache", "entries");
+    fs.mkdirSync(entriesParent, { recursive: true });
+    fs.symlinkSync(
+      extTarget,
+      path.join(entriesParent, "probe"),
+      process.platform === "win32" ? "junction" : "dir",
+    );
+
+    const rLinkClean = makeIo();
+    assert.equal(
+      await runHubApp(["--home", homeDirLink, "--json", "cache", "clean", "probe"], {
+        io: rLinkClean.io,
+        hubPackageRoot: REPO_ROOT,
+      }),
+      0,
+    );
+    assert.equal(fs.readFileSync(extKeep, "utf8"), "DO-NOT-DELETE");
+    const linkCleanData = JSON.parse(rLinkClean.getOut()).data;
+    assert.ok(linkCleanData.preserved.some((p) => p.reason === "symlink-preserved"));
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

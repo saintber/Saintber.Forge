@@ -1,18 +1,61 @@
 # Saintber.Forge
 
-一個**工具集的入口專案**：用 `saintber` 命令發現、安裝、設定、啟動各種工具。各工具的初期開發也在這個 repo 進行，規模變大後會遷到獨立專案，但仍然可以透過 `saintber` 取得。
+一個**工具集的入口專案**：用 `saintber`（短名 `sai`）命令發現、驗證、安裝、設定與啟動各種獨立工具。各工具的初期開發也在這個 repo 進行，規模變大後會遷到獨立專案，但仍然可以透過 `saintber` 取得。
 
-> ## 目前狀態：主要遷移完成，`saintber` 尚未可用
+> ## 目前狀態：Hub CLI（`saintber` / `sai`）與官方範例工具 `probe` 首版已實作
 >
-> 舊 .NET 內容已搬到 forge-explorer，Hub 的基本目錄、治理與文件位置已建立（遷移分支 `backlogs/hub-restructure`）。後續可以開出 worktree 平行開發；交付證據與保留事項見 [遷移狀態](docs/migration-status.md)。
-> **`saintber` CLI、安裝腳本、各工具的入口都還沒有實作。** 下方標示 ⏳ 的章節是待補的說明，不是遺漏。
->
-> 現在能做的：使用既有的 forge-explorer（.NET），從遷移基準開 worktree 開發。依需求性質選擇流程：直接開發、Spec Kit 單次功能、完整 Tool 方向，見 [開發流程：三種顆粒度](docs/developer-guide/development-workflows.md)。
+> - 共用安裝入口 **Hub CLI（`saintber` / `sai`，v0.1.0）** 與官方範例診斷工具 **`probe`** 已完成首版實作與自動化驗證（需 **Node.js 24.x**，零第三方 runtime 依賴）。
+> - 舊 .NET 內容已搬到 `forge-explorer`，Hub 的基本目錄、治理與文件位置已建立；遷移基準見 [遷移狀態](docs/migration-status.md)。
+> - 依需求性質選擇開發流程：直接開發、Spec Kit 單次功能、完整 Tool 方向，見 [開發流程：三種顆粒度](docs/developer-guide/development-workflows.md)。
+
+## 安裝
+
+前提：**Node.js 24.x**（Hub CLI 不會自動安裝 Node.js，且不含任何 `preinstall`／`postinstall` 腳本）。
+
+```bash
+# 全域安裝（同時提供 saintber 與短名 sai 兩個指令）
+npm install -g saintber
+
+# 或以正式套件名一次性執行（不需預先全域安裝）
+npx saintber --version
+```
+
+## 快速開始與常用命令
+
+```bash
+# 檢查版本與環境診斷
+sai --version
+sai doctor
+
+# 探索 catalog 工具（預設隱藏 sample，可加 --include-samples 展開）
+sai list
+sai list --include-samples
+sai info probe
+
+# 透過官方範例工具 probe 快速驗證入口（離線即可解包內附資產）
+sai --offline probe ping
+sai probe echo "hello world" --json
+
+# 便利動詞（由 Hub 取得並驗證入口後委派給工具執行）
+sai install probe
+sai status
+sai upgrade probe
+sai uninstall probe
+
+# Hub 自身設定與快取管理（與工具自身設定完全隔離）
+sai config list
+sai cache clean
+```
+
+## 使用手冊
+
+完整安裝、旗標作用域、第三方來源精確同意機制、系統相依雙重授權與疑難排解，見 [**Hub CLI 操作手冊**](docs/user-guide/hub-cli.md) 與 [`docs/user-guide/`](docs/user-guide/README.md)。
 
 ## 工具
 
 | 工具 | 說明 | 狀態 |
 |---|---|---|
+| [`probe`](projects/probe/) | 官方呼叫契約診斷範例工具（`kind=sample`、`origin=first-party`） | **首版已實作**；內附於 Hub CLI `assets/`，支援離線驗證 |
 | [`forge-explorer`](projects/forge-explorer/) | 原 Saintber.Forge 探索性工具集（.NET / Blazor Server），繼續開發並改名 | 已搬遷；**尚無 `saintber` 入口**；`001-portal-home` 已完成並封存 |
 | `ai-assistant` | AI 助理 | 規劃中 |
 | `ai-queue` | AI 工作佇列 | 規劃中 |
@@ -26,33 +69,27 @@
 
 | 位置 | 責任 |
 |---|---|
-| `src/`、`tests/` | Hub 入口與測試，骨架已建立，尚無 CLI |
+| `src/`、`tests/` | Hub CLI（`saintber` / `sai`）原始碼與單元／整合／平台測試 |
+| `catalog/`、`schemas/`、`assets/`、`manifest/` | 內嵌 catalog、JSON Schema v1、內附工具入口包與建置期 `self-files.json` |
 | `projects/<id>/` | 各工具自己的程式、文件、治理與測試 |
 | `packages/` | 版本化 Shared 的位置，目前沒有套件 |
-| `scripts/{bootstrap,dev,ci,release}/` | 使用者引導、開發、CI、入口發佈；已建立目錄，尚無腳本 |
+| `scripts/{bootstrap,dev,ci,release}/` | 開發建置、CI 契約／測試與發佈打包驗證腳本 |
 | `tooling/speckit/`、`tooling/skills/`、`tooling/scaffold/`、[`tooling/herdr/`](tooling/herdr/README.md) | 開發工具、repo 自製 skill 正本、Tool 靜態範本與 Herdr pane 輔助腳本 |
 | `docs/`、`specs/`、`archive/changes/` | Hub 文件、候選工作包與歷史；Tool 在自己目錄有相同邊界 |
 
 操作見 [worktree 並行開發](docs/developer-guide/parallel-development.md)。總體設計快照提供方向；每次詳細需求重新討論，不把快照當成完整需求。完整 Spec Kit 擴充仍有未完事項，不阻擋其他開發。
 
-## ⏳ 安裝
+## 開發者常用作業
 
-> **待補。** 一行安裝指令要等 `saintber` CLI 與 bootstrap 腳本（`scripts/bootstrap/install.ps1`、`install.sh`）實作後才能提供。
->
-> 預計的內容（來自設計，尚不能使用）：
-> - Windows 用 PowerShell、Linux / macOS 用 sh 的一行安裝指令。
-> - 安裝時選擇 Hub 的家目錄、必要時安裝 Node 24。
-> - 可選的短名稱（例如 `sai`）。
+### 建置與測試 Hub CLI
 
-## ⏳ 快速開始與命令
-
-> **待補。** 預計的命令形狀是 `saintber <前綴> <操作> [參數...]`，例如 `saintber ai queue install`。命令清單等 CLI 實作後再寫，**現在沒有任何命令可用**。
-
-## ⏳ 使用手冊
-
-> **目錄已建立，產品手冊待補。** 見 [`docs/user-guide/`](docs/user-guide/README.md)；待功能可用時新增實際操作說明。
-
-## 現在可以做什麼
+```bash
+npm run build
+npm run check:contracts
+npm test
+npm run test:integration
+npm run test:probe-integration
+```
 
 ### 開發 forge-explorer（.NET）
 
@@ -72,12 +109,13 @@ dotnet test tests/Saintber.Forge.BlazorServer.UnitTests
 
 | 想知道 | 看這裡 |
 |---|---|
+| Hub CLI 操作手冊 | [`docs/user-guide/hub-cli.md`](docs/user-guide/hub-cli.md) |
 | 文件總導覽 | [`docs/README.md`](docs/README.md) |
-| 為什麼這樣設計 | [`ADR-0001`](docs/architecture/decisions/0001-hub-and-project-split.md) |
+| 為什麼這樣設計 | [`ADR-0001`](docs/architecture/decisions/0001-hub-and-project-split.md)、[`ADR-0007`](docs/architecture/decisions/0007-hub-cli-npm-distribution-and-contract-updates.md) |
 | 規範（Policy） | [`docs/governance/policy/`](docs/governance/policy/README.md) |
 | 憲章（**Active v1.0.0**） | [`.specify/memory/constitution.md`](.specify/memory/constitution.md) |
 | 給 AI 代理的指引 | [`AGENTS.md`](AGENTS.md) |
 
 ## 授權
 
-**待補。** 授權類型尚未決定。
+本專案採用 [MIT License](LICENSE)。
