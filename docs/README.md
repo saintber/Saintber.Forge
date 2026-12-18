@@ -17,6 +17,7 @@
 | 需求依據（Intent）怎麼保存、修訂、拆分與承接 | [`Intent 管理`](developer-guide/intent-workflow.md)（ADR-0006 提案；需求分析技能 [`saintber-intent`](../tooling/skills/saintber-intent/README.md) 已實作） |
 | 實作完成後的採納與封存：標記已發行範圍、封存工作包、偏離提醒 | [`saintber-archive`](../tooling/skills/saintber-archive/README.md)（原 `speckit-hub-archive`，已更名；技能存在不代表 ADR-0006 已採納） |
 | 開 worktree、選目錄、新 Tool | [`並行開發指引`](developer-guide/parallel-development.md) |
+| 安裝與使用 `saintber`／`sai`、發布到 npm | [`saintber 操作手冊`](user-guide/hub-cli.md) |
 | 在 Herdr 新增 pane、整理開發版面 | [`Herdr 網格使用說明`](developer-guide/herdr-grid.md) |
 | 各專案在哪裡 | [`projects/`](../projects/) |
 | 舊的 .NET 探索性工具集 | [`projects/forge-explorer/`](../projects/forge-explorer/) |
@@ -33,21 +34,21 @@ docs/
 ├─ governance/
 │  └─ policy/                 Hub Policy（長期規範）
 ├─ intent/                    Spec Kit 的人類輸入（進行中的變更）
-├─ user-guide/                使用手冊入口已建立；產品操作內容待實作
+├─ user-guide/                使用手冊（saintber CLI）
 ├─ architecture/              現行架構概觀與 ADR（CLI 架構待實作後補）
 ├─ proposals/                 設計提案：需求分析與方案探索（草稿，不是現況或規格）
-└─ specifications/            有效規格索引已建立；Hub 尚無已採納 capability
+└─ specifications/            有效規格（task-team、hub-cli）
 ```
 
 | 類別 | 回答的問題 | 位置 |
 |---|---|---|
-| 使用手冊 | 怎麼安裝、設定、執行？ | [`user-guide/`](user-guide/README.md)（產品內容待實作） |
+| 使用手冊 | 怎麼安裝、設定、執行？ | [`user-guide/`](user-guide/README.md)（[`saintber`](user-guide/hub-cli.md)） |
 | 開發者手冊 | 怎麼開發、發佈、遷出？ | [`developer-guide/`](developer-guide/) |
 | 架構 | 系統**現在**怎麼運作？為什麼這樣選？ | [`architecture/`](architecture/README.md)（已有概觀與 ADR） |
 | 設計提案 | 需求分析與方案探索：想怎麼做？還在討論什麼？ | [`proposals/`](proposals/README.md)（草稿；不是現況、Policy 或有效規格） |
 | Policy | **必須**遵守什麼？ | [`governance/policy/`](governance/policy/README.md) |
 | Intent | **為什麼**要做這次變更？ | `intent/` |
-| 有效規格 | 系統**應該**有什麼行為（現行）？ | [`specifications/`](specifications/README.md)（Hub 目前沒有已採納條款） |
+| 有效規格 | 系統**應該**有什麼行為（現行）？ | [`specifications/`](specifications/README.md) |
 
 ## 憲章
 
