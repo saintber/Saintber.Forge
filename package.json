@@ -1,0 +1,32 @@
+{
+  "name": "saintber",
+  "version": "0.1.0",
+  "description": "Saintber 工具集共用入口",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "saintber": "src/cli.mjs",
+    "sai": "src/cli.mjs"
+  },
+  "engines": {
+    "node": "^24.0.0"
+  },
+  "files": [
+    "src/",
+    "catalog/index.json",
+    "schemas/",
+    "manifest/self-files.json",
+    "assets/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/dev/build-cli.mjs",
+    "test": "node scripts/ci/run-unit-tests.mjs",
+    "test:hub-unit": "node --test tests/hub-cli-unit/*.test.mjs",
+    "test:probe-unit": "node --test projects/probe/tests/probe-unit/*.test.mjs",
+    "test:integration": "node --test tests/hub-cli-integration/*.test.mjs",
+    "test:probe-integration": "node --test projects/probe/tests/probe-integration/*.test.mjs",
+    "check:contracts": "node scripts/ci/check-cli-contracts.mjs"
+  }
+}

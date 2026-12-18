@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://saintber.invalid/schemas/v1/hub-output.schema.json",
+  "title": "Saintber Hub Output v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "source", "command", "ok"],
+  "oneOf": [
+    {
+      "properties": {
+        "ok": { "const": true },
+        "data": {}
+      },
+      "required": ["data"],
+      "not": { "required": ["error"] }
+    },
+    {
+      "properties": {
+        "ok": { "const": false },
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "message"],
+          "properties": {
+            "code": { "type": "string", "minLength": 1 },
+            "message": { "type": "string", "minLength": 1 },
+            "details": { "type": "object" }
+          }
+        }
+      },
+      "required": ["error"],
+      "not": { "required": ["data"] }
+    }
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "source": { "const": "hub" },
+    "command": { "type": "string", "minLength": 1 },
+    "ok": { "type": "boolean" },
+    "data": {},
+    "error": { "type": "object" }
+  }
+}

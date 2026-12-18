@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "$schema": "https://saintber.invalid/schemas/v1/saintber.project.schema.json",
+  "invocationVersion": 1,
+  "toolId": "probe",
+  "version": "0.1.0",
+  "commandPrefix": ["probe"],
+  "kind": "sample",
+  "origin": "first-party",
+  "description": "呼叫契約診斷範例",
+  "entrypoint": {
+    "runtime": "node",
+    "file": "src/cli.mjs",
+    "args": []
+  },
+  "operations": [
+    "install",
+    "configure",
+    "run",
+    "status",
+    "config",
+    "doctor",
+    "update",
+    "uninstall",
+    "ping",
+    "echo",
+    "exit"
+  ],
+  "runtimeRequirements": {
+    "node": ["24"]
+  },
+  "platforms": ["win32-x64", "linux-x64", "linux-arm64"],
+  "requires": {
+    "tools": []
+  },
+  "secrets": {
+    "transport": ["env", "stdin", "file"]
+  },
+  "capabilities": {
+    "statusJson": 1,
+    "dependencyPlan": 1,
+    "nonInteractive": true
+  },
+  "toolMetadata": {}
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://saintber.invalid/schemas/v1/dependency-plan.schema.json",
+  "title": "Saintber Dependency Plan v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "toolId",
+    "toolVersion",
+    "operation",
+    "targetSummary",
+    "steps",
+    "preconditionsDigest",
+    "planDigest",
+    "expiresAt"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "toolId": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "toolVersion": { "type": "string", "minLength": 1 },
+    "operation": { "enum": ["install", "update"] },
+    "targetSummary": { "type": "string", "minLength": 1 },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "summary", "scope", "reversible", "requiresSeparateApproval"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "summary": { "type": "string", "minLength": 1 },
+          "scope": { "enum": ["tool", "user", "system"] },
+          "reversible": { "type": "boolean" },
+          "requiresSeparateApproval": { "type": "boolean" }
+        }
+      }
+    },
+    "preconditionsDigest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "planDigest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "expiresAt": { "type": "string", "format": "date-time" }
+  }
+}

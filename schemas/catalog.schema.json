@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://saintber.invalid/schemas/v1/catalog.schema.json",
+  "title": "Saintber Hub Catalog v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "catalogVersion", "tools"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "catalogVersion": { "$ref": "#/$defs/semver" },
+    "tools": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/toolEntry" }
+    }
+  },
+  "$defs": {
+    "idToken": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$"
+    },
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "not": { "pattern": "^/|\\\\|\\u0000|(?:^|/)\\.{1,2}(?:/|$)|^[A-Za-z]:" }
+    },
+    "integrity": {
+      "type": "string",
+      "pattern": "^(sha256-[A-Za-z0-9+/]{43}=|sha512-[A-Za-z0-9+/]{86}==|sha256:[0-9a-f]{64})$"
+    },
+    "httpsUrl": {
+      "type": "string",
+      "pattern": "^https://[^\\s@#]+$"
+    },
+    "platform": {
+      "type": "string",
+      "enum": ["win32-x64", "linux-x64", "linux-arm64"]
+    },
+    "prepareSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["runtime", "file", "args"],
+      "properties": {
+        "runtime": { "enum": ["node", "native"] },
+        "file": { "$ref": "#/$defs/relativePath" },
+        "args": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "bundledSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "asset", "integrity", "manifestPath"],
+      "properties": {
+        "type": { "const": "bundled" },
+        "asset": { "$ref": "#/$defs/relativePath" },
+        "integrity": { "$ref": "#/$defs/integrity" },
+        "manifestPath": { "$ref": "#/$defs/relativePath" }
+      }
+    },
+    "releaseSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "url", "integrity", "manifestPath"],
+      "properties": {
+        "type": { "const": "release" },
+        "url": { "$ref": "#/$defs/httpsUrl" },
+        "integrity": { "$ref": "#/$defs/integrity" },
+        "manifestPath": { "$ref": "#/$defs/relativePath" }
+      }
+    },
+    "gitSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "repo", "commit", "entryRoot", "manifestPath", "treeIntegrity"],
+      "properties": {
+        "type": { "const": "git" },
+        "repo": { "$ref": "#/$defs/httpsUrl" },
+        "commit": { "type": "string", "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$" },
+        "entryRoot": { "$ref": "#/$defs/relativePath" },
+        "manifestPath": { "$ref": "#/$defs/relativePath" },
+        "treeIntegrity": { "$ref": "#/$defs/integrity" },
+        "prepare": { "$ref": "#/$defs/prepareSpec" }
+      }
+    },
+    "localDevSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "workspaceProjectId", "manifestPath"],
+      "properties": {
+        "type": { "const": "local-dev" },
+        "workspaceProjectId": { "$ref": "#/$defs/idToken" },
+        "manifestPath": { "$ref": "#/$defs/relativePath" }
+      }
+    },
+    "sourceSpec": {
+      "oneOf": [
+        { "$ref": "#/$defs/bundledSource" },
+        { "$ref": "#/$defs/releaseSource" },
+        { "$ref": "#/$defs/gitSource" },
+        { "$ref": "#/$defs/localDevSource" }
+      ]
+    },
+    "versionEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["invocationVersion", "platforms"],
+      "oneOf": [
+        { "required": ["source"], "not": { "required": ["artifacts"] } },
+        { "required": ["artifacts"], "not": { "required": ["source"] } }
+      ],
+      "properties": {
+        "invocationVersion": { "const": 1 },
+        "platforms": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/platform" }
+        },
+        "source": { "$ref": "#/$defs/sourceSpec" },
+        "artifacts": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "win32-x64": { "$ref": "#/$defs/sourceSpec" },
+            "linux-x64": { "$ref": "#/$defs/sourceSpec" },
+            "linux-arm64": { "$ref": "#/$defs/sourceSpec" }
+          }
+        },
+        "requires": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tools"],
+          "properties": {
+            "tools": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "range"],
+                "properties": {
+                  "id": { "$ref": "#/$defs/idToken" },
+                  "range": { "type": "string", "minLength": 1 }
+                }
+              }
+            }
+          }
+        },
+        "revoked": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["reason", "advisoryUrl"],
+          "properties": {
+            "reason": { "type": "string", "minLength": 1 },
+            "advisoryUrl": { "$ref": "#/$defs/httpsUrl" }
+          }
+        }
+      }
+    },
+    "toolEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "toolId",
+        "commandPrefix",
+        "kind",
+        "origin",
+        "publisher",
+        "description",
+        "homepage",
+        "defaultVersion",
+        "versions"
+      ],
+      "properties": {
+        "toolId": { "$ref": "#/$defs/idToken" },
+        "commandPrefix": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/idToken" }
+        },
+        "kind": { "enum": ["product", "sample"] },
+        "origin": { "enum": ["first-party", "third-party"] },
+        "publisher": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "homepage": { "$ref": "#/$defs/httpsUrl" },
+        "defaultVersion": { "$ref": "#/$defs/semver" },
+        "versions": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "$ref": "#/$defs/versionEntry" }
+        }
+      }
+    }
+  }
+}
