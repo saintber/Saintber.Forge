@@ -1,322 +1,139 @@
 <!--
-Sync Impact Report — Constitution v1.0.0
+Sync Impact Report
+
+此報告保留 2026-10-06 初次批准時的同步狀態；目前 Policy、擴充與遷移進度見 docs/migration-status.md。2026-10-07 的交付範圍與小型工作流程補充見 docs/architecture/decisions/0002-migration-delivery-scope.md，不修改下列已批准原則或憲章版本。
 
 Version Change: (Initial) → v1.0.0
-Ratification Date: 2026-02-07
-Last Amended: 2026-02-08
+Ratification Date: 2026-10-06（使用者 saintber 批准）
+Last Amended: 2026-10-06
+Status: Active
 
-Modified Principles: N/A (Initial establishment)
-Added Sections: All core governance principles
-Removed Sections: None
+Modified Principles: N/A（初次建立）
+Added Sections: 全部
+Removed Sections: N/A
 
 Templates Consistency Status:
-✅ plan-template.md — Constitution Check section references governance principles
-✅ spec-template.md — User scenarios align with tool independence principle
-✅ tasks-template.md — Task structure compatible with tool isolation requirements
-⚠️ commands/*.md — Requires verification for agent-agnostic guidance
-
-Dependency Artifacts:
-✅ project-structure.md — Aligns with Tool isolation and DI principles
-✅ security-baseline.md — Security capabilities align with non-mandatory principle
-✅ tech-baseline.md — Technology choices support tool replaceability
-✅ testing-governance.md — Testing approach supports tool independence
-✅ implementation-definition-of-done.md — Verification gates enforce quality principles
-✅ README.md — Documentation structure supports constitution hierarchy
+⚠️ .specify/templates/plan-template.md — 需加入「Constitution & Policy Check」（採納時設計 §11.3），尚未修改（屬 Spec Kit 工作包，見 docs/migration-status.md）
+⚠️ speckit 指令 — 尚未載入 Policy 索引（採納時設計 §13.4），尚未實作（同上）
 
 Follow-up TODOs:
-- None (all placeholders resolved)
-
-Deferred Items:
-- None
+- 批准的是憲章整份。憲章批准不等於逐份核准每份 Policy 的新增條款：已採納設計與使用者原指示的忠實展開可直接採用；超出設計的新規範標為 Proposed，集中列在 docs/governance/policy/README.md 的「待裁決」
+- 撰寫 POL-STRUCT、POL-DOC、POL-SPEC、POL-SPECKIT、POL-INVOKE（採納時設計 §11.7）：進行中，見 docs/migration-status.md
 -->
 
-# Constitution — Saintber.Forge
+# Saintber.Forge Hub 憲章
 
-> **Governance Document Version**: v1.0.0  
-> **Ratification Date**: 2026-02-07  
-> **Last Amended**: 2026-02-08
+> **狀態：Active（v1.0.0），2026-10-06 由使用者批准。** 本憲章具約束力。
 
-> Purpose  
-> 本文件定義 Saintber.Forge 專案的**治理憲章**，  
-> 說明 Forge 採取此治理模式的核心假設，並裁決不可退讓的行為邊界。
+本憲章只定義 **Hub**（`saintber` 工具集入口）的**不可退讓的原則**。具體規範（目錄配置、版本、平台矩陣、契約格式、測試規則）放在 [Policy](../../docs/governance/policy/README.md)，不放在這裡。
 
-> Scope  
-> 本文件為 Forge 的最高治理文件，  
-> 其內容優先於所有 policy、plan 與實作決策。
+各專案（`projects/<id>/`）有自己的憲章。專案憲章**可以加嚴，不得牴觸**本憲章。
 
----
+## 核心原則
 
-## Constitution Metadata
+### I. 工具自主，Hub 與工具互不知道對方的內部
 
-| Property | Value |
-|----------|-------|
-| Project Name | Saintber.Forge |
-| Version | v1.0.0 |
-| Ratification Date | 2026-02-07 |
-| Last Amended | 2026-02-08 |
-| Status | Active |
-| Amendment Authority | Project Constitution Committee |
+- 每個工具自己持有 install / configure / run、狀態、安裝範圍、PATH 與技術選擇。
+- 工具可以被直接呼叫，也可以經由 Hub 委派；兩種方式必須走同一套實作與同一份狀態。
+- Hub 只知道「工具在哪裡、怎麼呼叫」；工具只知道「收到什麼操作與參數」。
+- Hub **不持有**工具的安裝狀態，也不替工具決定安裝位置或範圍。
 
----
+### II. 工具必須可遷出
 
-## Versioning Policy
+- 工具目錄本身是一個完整的專案：文件、治理、Spec Kit、套件定義都在其中。
+- 遷出時需要處理的項目必須被明確列出；**不得**假設單靠 `git subtree split` 就能獨立。
+- 工具遷出後，使用者對它的命令前綴與呼叫方式維持不變。
 
-本憲章採用語義化版本控制（Semantic Versioning）：
+### III. 只透過公開契約互動
 
-- **MAJOR (X.0.0)**: 移除或重新定義核心治理原則，產生向後不相容的變更
-- **MINOR (x.Y.0)**: 新增原則、章節或實質擴充治理指引
-- **PATCH (x.y.Z)**: 澄清用語、修正錯字、非語義性的精煉
+- 工具不得依賴 Hub 的內部實作，也不得載入其他工具的目錄中的程式。
+- 合法的互動只有兩種：**公開的 CLI / API 契約**，以及**有版本的 Shared 套件**。
+- 開發期的連結也必須遵守同一份契約，不得因為在同一個 repo 就走捷徑。
 
----
+### IV. 規格唯一
 
-## 一、治理背景與核心假設
+- 唯一的是**同一 capability 與 requirement ID 的有效定義**。
+- 有效規格以 capability 劃分，每個 capability 只有一個 owner；requirement ID 穩定、不重用。
+- 進行中的工作包是**提案**，不是現況；封存的內容預設不被讀作需求。
+- 有效規格只能經過**驗證後的採納**更新，不得直接以未驗證的提案取代。
 
-### Principle 1: Forge 的定位 — 工具集合而非平台
+### V. Policy 具約束力
 
-**裁決**:  
-Saintber.Forge 被設計為一個 **工具集合（Tool Forge）**：
+`docs/governance/policy/` 中 status 為 active 的 Policy 具約束力。
 
-- 用來承載小型、實驗性或目的單一的工具
-- 不以平台化或長期穩定 API 為主要目標
-- 預期部分工具會被替換、拆分或移除
+- 各階段依 Policy 的 `applies-to` 讀取並檢核適用的 Policy。
+- 任何違反都必須取得該 Policy 的 **owner 核准**的例外；在 plan 中記錄理由**不等於核准**。
+- **代理不得自行核准例外。**
+- 專案可以加嚴 Policy，不得放寬。
 
-**理由**:  
-工具集合的本質決定了治理策略必須優先考慮隔離性與可回收性，  
-而非追求最大化重用或集中化控制。
+### VI. 設計先於實作；文件必須與事實相符
 
----
+實作必須依照**已核准的設計**進行。**不得先偏離，再回頭修改文件使其合理化。**
 
-### Principle 2: 核心風險假設 — 耦合成本超越重用收益
+**例行工作**（在既有授權與已核准設計的範圍內）直接進行，**不需要**為每一個新規格或工作包另外徵求批准。各工具依自己的憲章與 Policy 決定自己的流程。
 
-**裁決**:  
-Forge 的治理設計基於以下風險判斷：
+只有當工作**超出既有授權與已核准設計的範圍**，需要**變更已採納的架構、放寬或變更規範（憲章 / Policy）、破壞公開契約**時，才必須**先**取得相應 owner 的核准，再依新設計實作。核准可以來自使用者**本次的明確指示**，也可以來自**既有授權**；已授權功能範圍內的工作包，**不另設逐案批准關卡**。
 
-- 工具之間若形成耦合，將顯著提高拆解與回收成本
-- 未受約束的共享會逐步演變為隱性平台
-- 若業務能力與實作型態綁定，將阻礙未來演進
-- Presentation 分散將導致整體行為難以收斂
+1. **變更提案與影響分析**：說明哪裡不足、為什麼，以及影響哪些憲章、Policy、規格、架構與 ADR。
+2. **依 owner 核准**受影響的文件，或核准例外（原則 V）。核准的先後要清楚：**核准前**的提案、草稿與影響分析只是準備工作，不具約束力。**代理不得自行核准。**
+3. **更新本次工作包的 spec、plan、tasks**，作為實作的設計基準。審查後的工作包 spec 可以作為實作基準，但它仍是 **pending**，不是現況，也不是有效規格。
+4. **然後才實作**，並驗證。
+5. **驗證完成並採納（adopt）後**，才更新有效規格與描述性文件。**有效規格不會因為設計獲得批准就提前改成現況**；它只描述已驗證的行為。
 
-**理由**:  
-在工具集合情境下，耦合的負面影響（拆解困難、演進僵化）  
-遠大於重用帶來的短期開發效率提升。
+**ADR 是記錄，不是核准。** 可以在設計階段**先建立 Proposed 草稿**，作為提案與影響分析的載體；**經 owner 核准後才成為 Accepted**，核准的先後必須清楚標示。**不得**用新增 ADR 作為代理自行批准規範的捷徑。
 
----
+**未經核准的偏離是缺陷**，**不是新的設計基準，也不是合法依據**（偏離本身確實是觀察到的事實，可以如實記為缺陷，但不能因此當成規範）：
+- 停止該部分的交付與採納，**修正實作**。
+- 要改設計，必須先走上述程序取得核准；**不得因為現有實作已經如此，就自動更新規範來配合它**。
+- 實際行為可以如實記錄為缺陷，**記錄不產生合法性**。
+- 一般的錯誤修正**不需要**新增 ADR；**只有變更已採納的架構或決策**才需要。
 
-## 二、治理裁決（Non-Negotiable Rules）
+文件依性質各有**自己的正本**：
+- 「現在怎麼運作」→ `docs/architecture/`（描述性；只描述**已完成**的實作，不得描述尚未實作的能力）。
+- 「必須遵守什麼」→ Policy。
+- 「現在的行為要求」→ 有效規格（經採納流程）。
+- 「為什麼這樣決定」→ ADR。
 
-### Principle 3: Tool 為最小治理單位
+原始設計與已採納的 ADR **不改寫**。決策被推翻時，新增 ADR，並將舊的標示為被取代（superseded）。**只有經核准的決策變更**才能標為 superseded；「已實現」或「進度」是另一回事，不得混為一談。
 
-**裁決**:  
-- 每一個 Tool 必須可被獨立建置、驗證與移除
-- 任一 Tool 的存在不得成為其他 Tool 的前置條件
+完成一項變更時，必須檢查：它是否讓任何描述性文件失效，以及它是否偏離了已核准的設計（POL-DOD 的完成條件）。
 
-**理由**:  
-工具的獨立性是可回收性的前提條件。  
-若工具之間形成存在依賴，將無法安全地移除或替換任一工具。
+### VII. 誠實的狀態
 
-**驗證方式**:  
-- 每個 Tool 擁有獨立的 Solution
-- 移除任一 Tool 目錄後，其他 Tool 的建置與測試仍能通過
+- 尚未實作的能力，文件必須明確標示「尚未實作」，**不得**寫得像已經存在。
+- 驗證不足的地方，必須記為已知缺口，**不得**宣稱已驗證。
+- 「完成」必須有該次變更自己的驗證紀錄，**不得**以先前的結果推論。
 
----
+## 治理
 
-### Principle 4: 禁止工具間的實作耦合
+### 憲章與其他文件的關係
 
-**裁決**:  
-以下行為一律禁止：
+- 憲章**優先於** Policy、架構文件、ADR 與規格。衝突時，依憲章處理。
+- 憲章**不描述實作細節**。目錄配置、技術版本、平台、格式等寫在 Policy 或契約文件。
+- 本憲章與專案憲章衝突時，必須明確解決，**不採**「離得近的優先」悄悄裁決。
 
-- 一個 Tool 的實作直接依賴另一個 Tool 的實作
-- 以任何形式形成跨 Tool 的實作層耦合
+### 修訂程序
 
-**理由**:  
-實作層耦合會導致：
-1. 修改一個 Tool 時必須同步修改其他 Tool
-2. 無法獨立測試與驗證單一 Tool 的行為
-3. 拆分或替換成本呈指數級增長
-
-**驗證方式**:  
-- 專案參考關係圖中，Tool.BLL 與 Tool.DAL 不得互相引用
-- 跨 Tool 互動僅能透過 Abstractions 層的契約介面
+1. **提案**：說明修正原因、影響範圍與版本變更類型。可以先準備草稿與影響分析。
+2. **影響評估**：檢視所有 Policy、架構文件、規格與實作是否相容。
+3. **版本決策**：依下方的版本規則決定。
+4. **核准**：由憲章 owner 核准，**在修訂生效、且依據它的實作開始之前**。目前 owner 是 `saintber`。代理不得自行核准。
+5. **生效**：核准後才更新憲章與版本號，並在檔頭的 Sync Impact Report 記錄。
+6. **傳播更新**：更新所有受影響的相依文件，包括各專案的繼承基線。
 
----
+修訂的草稿在核准前處於 Draft，**不具約束力**，也**不能**作為實作的依據。
 
-### Principle 5: 共享僅限於明確治理的契約層
+### 版本規則
 
-**裁決**:  
-- Tool 之間僅允許透過明確定義的契約互動
-- 未經治理允許的共享，皆視為違反本憲章
+語義化版本：
+- **MAJOR**：移除或重新定義核心原則，產生不相容的變更。
+- **MINOR**：新增原則、章節，或實質擴充治理指引。
+- **PATCH**：澄清用語、修正錯字、非語義性的精煉。
 
-**理由**:  
-契約層提供穩定的互動邊界，並保留實作替換的彈性。  
-隱性共享（共用靜態類別、全域狀態、實作細節）會破壞隔離性。
+### 合規檢視
 
-**實作規範**:  
-- 跨 Tool 契約定義於 `Saintber.Forge.Tools.Abstractions`
-- 契約變更需經過版本管理與影響評估
+- **時機**：每次重大變更交付前。
+- **範圍**：新增或修改的內容是否違反本憲章。
+- **產出**：列出發現的問題與修正計畫。
 
----
-
-### Principle 6: 業務能力必須保持可替換性
-
-**裁決**:  
-- 不得假設業務能力為同行程（in-process）實作
-- 設計上必須保留替換為其他實作型態的可能性
-
-**理由**:  
-工具可能因效能、規模或部署需求而需要改為：
-- 獨立微服務
-- 函式即服務（FaaS）
-- 外部第三方服務
-
-若設計綁定同行程假設，替換成本將變得不可接受。
-
-**設計要求**:  
-- 使用介面而非具體類別
-- 避免假設方法呼叫為同步或本地執行
-- 錯誤處理需能涵蓋網路失敗或逾時情境
-
----
-
-### Principle 7: 跨 Tool 能力使用方式限制
-
-**裁決**:  
-- 僅能依賴對外契約
-- 必須透過依賴注入或等效機制取得實作
-- 呼叫端不得綁定具體實作型別
-
-**理由**:  
-依賴注入機制確保：
-1. 呼叫端不需要知道實作的具體型別
-2. 可在測試或部署時替換實作
-3. 相依關係可被明確管理與追蹤
-
-**反模式範例（禁止）**:
-```csharp
-// ❌ 直接建立具體實作
-var service = new ToolA.BLL.SomeService();
-
-// ❌ 使用靜態方法存取
-var result = ToolA.BLL.StaticHelper.DoSomething();
-```
-
-**正確範例**:
-```csharp
-// ✅ 透過介面與 DI
-public class MyController
-{
-    private readonly IToolAService _service;
-    
-    public MyController(IToolAService service)
-    {
-        _service = service;
-    }
-}
-```
-
----
-
-### Principle 8: Presentation 為集中治理責任
-
-**裁決**:  
-- Presentation 不屬於 Tool 的職責範圍
-- Tool 不得各自實作對外呈現行為
-- Presentation 的組合與呈現須由集中組合點統一處理
-
-**理由**:  
-分散的 Presentation 會導致：
-1. 使用者體驗不一致
-2. 樣式與互動邏輯重複實作
-3. 難以建立統一的導覽與存取控制
-
-**實作規範**:  
-- Tool 僅提供業務邏輯介面（BLL）
-- Presentation 由 BlazorServer / BlazorWasm 專案負責
-- Tool 不得包含 Razor 元件、Controllers 或 API Endpoints
-
----
-
-## 三、憲章與其他文件的關係
-
-### Principle 9: 憲章優先原則
-
-**裁決**:  
-- 所有 policy、plan 與實作內容不得違反本憲章所定義之裁決
-- 若發現衝突，應調整政策或實作，而非削弱憲章
-
-**理由**:  
-憲章定義不可退讓的治理邊界。  
-若允許政策或實作凌駕憲章，治理體系將失去意義。
-
-**衝突解決程序**:  
-1. 識別違反憲章的政策或實作
-2. 評估是否為憲章本身需要修正
-3. 若憲章正確，則修正政策或實作
-4. 記錄決策理由與影響範圍
-
----
-
-### Principle 10: 憲章不描述實作細節
-
-**裁決**:  
-- 本文件不描述結構、目錄、命名或工具配置
-- 上述內容由 policy 文件負責並可隨實務調整
-- 僅當治理方向改變時，才需要修改本文件
-
-**理由**:  
-憲章與政策的職責分離確保：
-1. 治理原則保持穩定
-2. 實作細節可隨經驗調整
-3. 變更影響範圍可被明確界定
-
-**文件階層**:  
-```
-Constitution (治理裁決)
-    ↓
-Policy (實作規範)
-    ↓
-Plan (執行計畫)
-    ↓
-Implementation (實際程式碼)
-```
-
----
-
-## 四、治理合規性與修正程序
-
-### Amendment Procedure
-
-憲章修正需遵循以下程序：
-
-1. **提案階段**: 明確說明修正原因、影響範圍與版本變更類型
-2. **影響評估**: 檢視所有 policy、plan 與實作的相容性
-3. **版本決策**: 根據變更性質決定 MAJOR / MINOR / PATCH
-4. **修正執行**: 更新憲章內容與版本號
-5. **傳播更新**: 更新所有受影響的相依文件
-6. **記錄保存**: 在 Sync Impact Report 中記錄完整變更歷程
-
----
-
-### Compliance Review
-
-定期進行憲章合規性檢視：
-
-- **時機**: 每次重大功能交付前、每季度至少一次
-- **範圍**: 檢視所有新增或修改的程式碼是否違反憲章原則
-- **產出**: 合規性報告，列出發現的問題與修正計畫
-
----
-
-## 五、結語
-
-本憲章的存在目的是確保 Saintber.Forge 在演進過程中，  
-能夠維持工具集合的本質特性：隔離性、可回收性與可替換性。
-
-所有參與者在設計、實作或審查時，  
-皆應以本憲章的原則作為最高指導方針。
-
----
-
-**Document Control**  
-- Location: `.specify/memory/constitution.md`  
-- Authoritative Source: This document  
-- Related Documents: See `docs/README.md` for complete documentation structure
+**Version**: v1.0.0 | **Ratified**: 2026-10-06 | **Last Amended**: 2026-10-06

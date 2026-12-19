@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://saintber.invalid/schemas/v1/tool-status.schema.json",
+  "title": "Saintber Tool Status v1",
+  "type": "object",
+  "required": ["schemaVersion", "state"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "state": { "enum": ["installed", "not-installed", "unknown"] },
+    "version": { "type": "string" },
+    "reason": { "type": "string" }
+  }
+}

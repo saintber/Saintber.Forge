@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "hashes": {
+    ".agents/skills/saintber-intent/SKILL.md": "52715d046cb5d2abeb6e64247615748056daf085b1d7d468df1d5bf3d8ac09cf",
+    ".claude/skills/saintber-intent/SKILL.md": "52715d046cb5d2abeb6e64247615748056daf085b1d7d468df1d5bf3d8ac09cf",
+    ".gemini/commands/saintber-intent.toml": "3cf621afaa3af876ae6004b3a26cefa2dff8eaf781ac55731be00308261e0beb"
+  }
+}

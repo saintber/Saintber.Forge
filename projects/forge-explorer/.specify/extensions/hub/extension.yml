@@ -1,0 +1,26 @@
+schema_version: "1.0"
+
+extension:
+  id: hub
+  name: "Saintber Hub Governance"
+  version: "0.1.0"
+  description: "Context loading and adopt for the Saintber Hub specification lifecycle (POL-SPEC-001, POL-SPECKIT-001); archive moved to the saintber-archive skill"
+  author: saintber
+  repository: https://github.com/saintber/Saintber.Forge
+  license: MIT
+
+requires:
+  speckit_version: ">=1.1.0"
+
+provides:
+  commands:
+    - name: speckit.hub.context
+      file: commands/speckit.hub.context.md
+      description: "Resolve the target project and load constitution, Policy index and effective-spec index"
+    - name: speckit.hub.adopt
+      file: commands/speckit.hub.adopt.md
+      description: "Merge a verified work package into the effective specification (baseline-checked, no auto-commit)"
+
+tags:
+  - "governance"
+  - "lifecycle"

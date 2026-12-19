@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "hashes": {
+    ".agents/skills/saintber-archive/SKILL.md": "9fdd1fd8bd347e9c645bf7dc1b775fc01de04f96dd4cb4a996d6d0b4f11dd6b2",
+    ".claude/skills/saintber-archive/SKILL.md": "9fdd1fd8bd347e9c645bf7dc1b775fc01de04f96dd4cb4a996d6d0b4f11dd6b2",
+    ".gemini/commands/saintber-archive.toml": "94dc6f7f1980c7a63af5c58440b13c63c9ba02e6345bc8bb47b839557932278d",
+    ".agents/skills/saintber-archive/scripts/archive.mjs": "acfd1c938e8d17a03bd908e914031658247927be416ecd55af3afe90038a29e2",
+    ".claude/skills/saintber-archive/scripts/archive.mjs": "acfd1c938e8d17a03bd908e914031658247927be416ecd55af3afe90038a29e2",
+    ".agents/skills/saintber-archive/scripts/check.mjs": "e7626502fb89cab5e2e7e386aeae94727aa18ac56678997d6b052687d8850c0d",
+    ".claude/skills/saintber-archive/scripts/check.mjs": "e7626502fb89cab5e2e7e386aeae94727aa18ac56678997d6b052687d8850c0d",
+    ".agents/skills/saintber-archive/scripts/lib/draft.mjs": "1c17c34822de3a8ec978981bf89acf5eaa0a14a64d34877e99971c23eb48b3ab",
+    ".claude/skills/saintber-archive/scripts/lib/draft.mjs": "1c17c34822de3a8ec978981bf89acf5eaa0a14a64d34877e99971c23eb48b3ab",
+    ".agents/skills/saintber-archive/scripts/lib/git.mjs": "e6197de157a7817cfcbf60540495c2851dd7dbbeb0b372aba299b3cfb61340cd",
+    ".claude/skills/saintber-archive/scripts/lib/git.mjs": "e6197de157a7817cfcbf60540495c2851dd7dbbeb0b372aba299b3cfb61340cd",
+    ".agents/skills/saintber-archive/scripts/lib/markdown.mjs": "e3adbd0b0f4728d4e9e81a07412101cb02a6f88578ae75961408c7246fbe43ca",
+    ".claude/skills/saintber-archive/scripts/lib/markdown.mjs": "e3adbd0b0f4728d4e9e81a07412101cb02a6f88578ae75961408c7246fbe43ca",
+    ".agents/skills/saintber-archive/scripts/lib/project.mjs": "88a05d2dc1aaa0d3d90257109850aadb42e608168ccb15195e976dc83f765677",
+    ".claude/skills/saintber-archive/scripts/lib/project.mjs": "88a05d2dc1aaa0d3d90257109850aadb42e608168ccb15195e976dc83f765677",
+    ".agents/skills/saintber-archive/scripts/lib/requirements.mjs": "699bfb25e38af5e60c54868efe153c592a149abc988f5bed652bfaca866abf17",
+    ".claude/skills/saintber-archive/scripts/lib/requirements.mjs": "699bfb25e38af5e60c54868efe153c592a149abc988f5bed652bfaca866abf17",
+    ".agents/skills/saintber-archive/scripts/lib/safety.mjs": "fde0d99c8d7ff6848a3667f6d5c4b2af398dd4542f316ffab5e078a4ff08536c",
+    ".claude/skills/saintber-archive/scripts/lib/safety.mjs": "fde0d99c8d7ff6848a3667f6d5c4b2af398dd4542f316ffab5e078a4ff08536c",
+    ".agents/skills/saintber-archive/scripts/lib/target.mjs": "3659a9573a500d25727e67d85eac56bc35d26763dcb630e6a671264dc2381839",
+    ".claude/skills/saintber-archive/scripts/lib/target.mjs": "3659a9573a500d25727e67d85eac56bc35d26763dcb630e6a671264dc2381839",
+    ".agents/skills/saintber-archive/scripts/lib/workpackage.mjs": "ffc6919512314358e7128e84551d45ad3b8afbaf99c9db59ccc7dc93341f592f",
+    ".claude/skills/saintber-archive/scripts/lib/workpackage.mjs": "ffc6919512314358e7128e84551d45ad3b8afbaf99c9db59ccc7dc93341f592f"
+  }
+}

@@ -1,0 +1,307 @@
+{
+  "schemaVersion": 1,
+  "packageName": "saintber",
+  "packageVersion": "0.1.0",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "ffa2df6b9fbad72a58d4f0af06982b4e76654640373cb0e90850b2f9f09ee826",
+      "size": 1071
+    },
+    {
+      "path": "README.md",
+      "sha256": "6086181992561e6058a6b402982d8247dd480e0346daec5216c0b86db9ecb3f9",
+      "size": 5855
+    },
+    {
+      "path": "assets/probe-entry-0.1.0.tgz",
+      "sha256": "5cc4da7d253c171a4a60f7351646b0d0ccccb16b0fa99dcf969c0f4eee16eb68",
+      "size": 8388
+    },
+    {
+      "path": "catalog/index.json",
+      "sha256": "cb0c917cc8c2b38e37c94e324cbfa00d7614aca3a33743beec904e776c3ee43f",
+      "size": 907
+    },
+    {
+      "path": "package.json",
+      "sha256": "88961b045e6c98f6b1f53e35375081ed9ff4decd35bec4025a6a0bb92d306c4f",
+      "size": 902
+    },
+    {
+      "path": "schemas/README.md",
+      "sha256": "79d4b26e17077d7f8894974f95093ab1204fb31858bd7c170bf5664950ddfc3d",
+      "size": 1133
+    },
+    {
+      "path": "schemas/catalog.schema.json",
+      "sha256": "dc0a97cb245891a3f30e5c1b21ed59f074d10c64fa08226f5068f13df46ca0cd",
+      "size": 6465
+    },
+    {
+      "path": "schemas/dependency-plan.schema.json",
+      "sha256": "b96cdf6abe039fb24cf534ba3205d4a2fa3cbeabd70af44767f5857fc365e38a",
+      "size": 1464
+    },
+    {
+      "path": "schemas/hub-config.schema.json",
+      "sha256": "3995a1cadf7d30b5a4e0466057a98354a47ab782668aac7e4cf4b788a3467a40",
+      "size": 1145
+    },
+    {
+      "path": "schemas/hub-output.schema.json",
+      "sha256": "53c70b8c8b5bf5d371aa94dd842188f5e186338c2d7471aff0cba154a052ad00",
+      "size": 1182
+    },
+    {
+      "path": "schemas/saintber.project.schema.json",
+      "sha256": "5b3f2adf59a74651609083aaa849877496cc22c1a4cb2d3ea7a783f2a4614ee4",
+      "size": 3422
+    },
+    {
+      "path": "schemas/tool-status.schema.json",
+      "sha256": "b76bf97c0a27fd3b724f9728e126e927e1791d56509ef2db31981b9fab5b2525",
+      "size": 436
+    },
+    {
+      "path": "src/README.md",
+      "sha256": "ac9cf9c3555d01cf5b27af75ef5875439d5204207909283c521f16775748fae1",
+      "size": 351
+    },
+    {
+      "path": "src/app.mjs",
+      "sha256": "5f16f993de3933b43477559adba02682fbbe82081be449f87c151d2265f5054e",
+      "size": 5857
+    },
+    {
+      "path": "src/catalog/load.mjs",
+      "sha256": "558567f092f6d6773b8df1b8e9c2637413b8748ba20998f2b3b6eb79f3f0be26",
+      "size": 3660
+    },
+    {
+      "path": "src/catalog/resolve.mjs",
+      "sha256": "f045f8181d50682659450c8481f42b5cee01daf392470179e5156f73f18223c6",
+      "size": 2760
+    },
+    {
+      "path": "src/catalog/trust-tuple.mjs",
+      "sha256": "504a21425e91a3c172a5b819ea2bb0be364ca5becce9a85780a5d4eb3078013c",
+      "size": 2137
+    },
+    {
+      "path": "src/catalog/validate.mjs",
+      "sha256": "a0de1508ffd5249db4ecd22597b6fa15a2a4c4af7e9786eb5d5d6b0be31120ea",
+      "size": 10912
+    },
+    {
+      "path": "src/cli.mjs",
+      "sha256": "1010d610a200e3de22edc3793f8deffe11eaaa15547a00fcd00948be06614974",
+      "size": 1619
+    },
+    {
+      "path": "src/commands/cache.mjs",
+      "sha256": "eebde994e5db46e8227ae3f8cd0714e193d987ce33dccb7a5c06cba0f025b7ca",
+      "size": 4813
+    },
+    {
+      "path": "src/commands/config.mjs",
+      "sha256": "1ccea6643b282c27e12cc5f9b5461166d73cf23f1f8be94ade7e7982c4d0a0d8",
+      "size": 3025
+    },
+    {
+      "path": "src/commands/doctor.mjs",
+      "sha256": "d8e3a3b010e89dc0b8a632214596c18755038b6e732961f55d3b0f8f024e8573",
+      "size": 3462
+    },
+    {
+      "path": "src/commands/help.mjs",
+      "sha256": "133fc470632076c108e02c8ea1ba2965ef302f7d6cc497913b6f7041079741a5",
+      "size": 4600
+    },
+    {
+      "path": "src/commands/info.mjs",
+      "sha256": "8f1b5189a42c08c07af861e7975f82275e6fc51ae1b9f8ec6421b408ceab2a83",
+      "size": 3428
+    },
+    {
+      "path": "src/commands/lifecycle.mjs",
+      "sha256": "bdb06920478b37c42e6eaca10ae1b360c2d346c2921ba2b1ca1ce60f88c0ce5c",
+      "size": 5105
+    },
+    {
+      "path": "src/commands/list.mjs",
+      "sha256": "165d177e8b31b50df30b364aceaf4ce50b01061ffab497d6b1713d018bfe5d00",
+      "size": 2365
+    },
+    {
+      "path": "src/commands/self.mjs",
+      "sha256": "278ddc2b5318b9916e69c827f3685cd102ce118d2d07d04f6ff66f27d31de5e3",
+      "size": 5957
+    },
+    {
+      "path": "src/commands/status.mjs",
+      "sha256": "f53dbdded87b232866484107fe7cc9bf157a1cdbdc46c01bb59566d508f1abdd",
+      "size": 8166
+    },
+    {
+      "path": "src/commands/which.mjs",
+      "sha256": "ccef0c1b9eda412c3dc1054876c44ca80b58d2e1aa85393bae944fa1fa87c74b",
+      "size": 2304
+    },
+    {
+      "path": "src/contracts/output.mjs",
+      "sha256": "663fde4681e61341346fe456436c5cab9531147b5544024b506e51253b8ad08d",
+      "size": 1999
+    },
+    {
+      "path": "src/contracts/plan.mjs",
+      "sha256": "689b2e7ac1425bfa20f3665ced2c7c3c1778a3f6daedbc0371ba703143adbdee",
+      "size": 3613
+    },
+    {
+      "path": "src/contracts/schema.mjs",
+      "sha256": "3fb933e5278a1f3001856496601e768a336c42994c36a985b18423035df3e1f5",
+      "size": 6473
+    },
+    {
+      "path": "src/contracts/status.mjs",
+      "sha256": "6359fc7f315921d21ea47d08a5a980669a3bfae9e95b15f607d71eda4968dae8",
+      "size": 1050
+    },
+    {
+      "path": "src/entry/acquire.mjs",
+      "sha256": "a3f7861dbd7c9d43d4d617dcbf024b0c5e38e988e04eaa339fb9ddfd41524cfb",
+      "size": 14721
+    },
+    {
+      "path": "src/entry/bundled-source.mjs",
+      "sha256": "3d22dae92b6abc458da62d7f53e8cd1373795409b645f43d1ba914c834aa0462",
+      "size": 1978
+    },
+    {
+      "path": "src/entry/git-source.mjs",
+      "sha256": "4d87a644ee7d839831d11850a0daac914cc04e88c3e09dc4dcb383ccfc16649e",
+      "size": 5378
+    },
+    {
+      "path": "src/entry/local-source.mjs",
+      "sha256": "95f749d5936a628274aad3d47343ccd834e988065285c05da6fb62421f681466",
+      "size": 1225
+    },
+    {
+      "path": "src/entry/manifest.mjs",
+      "sha256": "b2fe16cf3d3418af257a90abd46303cf0223948bce89fe6b523d4f45246ca534",
+      "size": 8875
+    },
+    {
+      "path": "src/entry/release-source.mjs",
+      "sha256": "f7ec8d7409658c865d58f54940f430c67dd1941b036079db8e9a7703c77bb650",
+      "size": 3537
+    },
+    {
+      "path": "src/execution/resolve-runtime.mjs",
+      "sha256": "48610f2213d64f27fbca4033c6fcb4ad1bad3fd648beeff2175cdd9b7f3091f8",
+      "size": 6267
+    },
+    {
+      "path": "src/execution/signals-posix.mjs",
+      "sha256": "a33d8241135c4ba9095b5ecfd43c31c8f079d7bec3a548b8def1a24f30b1c2b0",
+      "size": 1173
+    },
+    {
+      "path": "src/execution/signals-win32.mjs",
+      "sha256": "3fe2188ed102c8747738c4f129e5d6fa2ee4a21629ee92f8f7cd4e998b7cb5b1",
+      "size": 786
+    },
+    {
+      "path": "src/execution/spawn.mjs",
+      "sha256": "b2ee450c1b5ef1e7e516dc29193b21bb6a5c6a8fefd8ec9ecd1bc7756c975b8f",
+      "size": 4137
+    },
+    {
+      "path": "src/npm/helper.mjs",
+      "sha256": "2f031b3128ae21e1ee57006bcbcabbcee526393b51669a96cdff46f6a78b7601",
+      "size": 1787
+    },
+    {
+      "path": "src/npm/plan.mjs",
+      "sha256": "86df5ba51180481444fa10dbdd1eec7521f29a6f0a7845aa69a843cec1c10a6f",
+      "size": 2640
+    },
+    {
+      "path": "src/npm/resolve-owner.mjs",
+      "sha256": "c126fedfa119e6f75fe58647fefdf0005c836c1e632373ccbf0f48b6d181fb3a",
+      "size": 8384
+    },
+    {
+      "path": "src/routing/parse.mjs",
+      "sha256": "5ff59dd6c43f5c70a45b8a7f837e660486e8217b3d62734caac3c6cf779270a5",
+      "size": 10055
+    },
+    {
+      "path": "src/routing/prefix-trie.mjs",
+      "sha256": "c8cefbf375c5ce71d75fecc8b1477f3a9b7f2c9397d49169c9f75d6d86139bc3",
+      "size": 3725
+    },
+    {
+      "path": "src/routing/reserved.mjs",
+      "sha256": "f990a96c84f85d124791b4f3120d1fa9ec2b826f36a2936fab0b6181af1e7b4c",
+      "size": 650
+    },
+    {
+      "path": "src/security/extract.mjs",
+      "sha256": "84e58357491f226ce7a193b42f294eba4b870e318b5113fc54622ba84c92392a",
+      "size": 11138
+    },
+    {
+      "path": "src/security/integrity.mjs",
+      "sha256": "b40989e3b995b6e953ca8c72ccbcc0c4cc07cc5256b7aeed98123df557b82ef3",
+      "size": 5237
+    },
+    {
+      "path": "src/security/path-policy.mjs",
+      "sha256": "3fef8b1bb5801f53e2e7c1e208ce2e51edb3fabca3a0001b6ddd5ee22ecbe5d4",
+      "size": 4889
+    },
+    {
+      "path": "src/security/revocation.mjs",
+      "sha256": "9ab321fc09df7296d4dad1a8f0c141501d608a4070be07a2a7bd3995c574adb5",
+      "size": 607
+    },
+    {
+      "path": "src/storage/atomic.mjs",
+      "sha256": "a692d69d25f889449302320941e04762d14ecb504688cec646d7bf896510a5e3",
+      "size": 1830
+    },
+    {
+      "path": "src/storage/config.mjs",
+      "sha256": "a7dc489af3980b39db4d4341b9871be2372bb430236ffb74e9f7af04cfb759fc",
+      "size": 6992
+    },
+    {
+      "path": "src/storage/home.mjs",
+      "sha256": "b42428fbe32aa5e10887ce88015650060a2856af5eb99d040d42f15384732561",
+      "size": 2180
+    },
+    {
+      "path": "src/storage/inventory.mjs",
+      "sha256": "e0d5fbc812fe4540240d055e311d0d391f206e88df3dafc56e92dd2947bc88aa",
+      "size": 7061
+    },
+    {
+      "path": "src/storage/lease.mjs",
+      "sha256": "bf6a32989cab442e3686851657e3ebb9c03013f6793d19a4f2c04d7ee9baeac9",
+      "size": 1825
+    },
+    {
+      "path": "src/storage/lock.mjs",
+      "sha256": "fb603a0d552658a11e07d0e2049c34adc0a7c88dd693968299b1c42c4b61fc4b",
+      "size": 2682
+    },
+    {
+      "path": "src/storage/trust.mjs",
+      "sha256": "2ce384181390407cc9427fef29ecfd9c30523189fc3b0e1617517a101558bc10",
+      "size": 1463
+    }
+  ]
+}

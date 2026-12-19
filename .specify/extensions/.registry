@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "extensions": {
+    "hub": {
+      "version": "0.1.0",
+      "source": "local",
+      "manifest_hash": "sha256:86d6ef979653784d876d5efa1089f3d3aac50aee90c4109a8381b4457705443a",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "codex": [
+          "speckit.hub.context",
+          "speckit.hub.adopt"
+        ],
+        "claude": [
+          "speckit.hub.context",
+          "speckit.hub.adopt"
+        ]
+      },
+      "registered_skills": [],
+      "installed_at": "2026-10-16T08:00:11.904337+00:00"
+    }
+  }
+}
