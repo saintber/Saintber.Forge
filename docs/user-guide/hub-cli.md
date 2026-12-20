@@ -99,7 +99,9 @@ sai config remove network.timeoutMs
 | `output.color` | `auto`／`never` | `auto` |
 | `runtimePaths.node`／`npmCli`／`git` | 已存在的絕對檔案路徑 | 未設 |
 
-Hub 資料放在 `%LOCALAPPDATA%\saintber`（Linux：`~/.saintber`），可用 `--home` 或 `SAINTBER_HOME` 改位置。
+Hub 執行期資料放在 `%LOCALAPPDATA%\saintber`（Linux：`~/.saintber`），可用 `--home` 或 `SAINTBER_HOME` 改位置。跨專案共通組態固定放在同一預設根目錄的 `config.json`，不隨 Hub home 改變；`--global`/`-g` 選擇本工具共通組態，`--file <path>` 選擇明示專案基底，兩者不疊合。若基底具有 `secretsId`、`secretsName`，讀取同根目錄的 `secrets/<GUID>/<工具>.json` 並疊合；`get`、`list`、`show` 預設顯示包括 Secret 在內的完整有效值，`--source base` 或 `--source secret` 只查所選原始層。寫入預設改基底，也可明示 `--source secret`。查詢不建立缺少的共通檔。
+
+舊平面格式需轉譯為 `{"schemaVersion":1,"tools":{"hub":{}}}`，將原 Hub 欄位完整移入 `tools.hub`；Probe 另有 `tools.probe`。請保留原檔備份。一次性轉譯腳本只隨開發 checkout 提供，不包含在發佈套件；可執行 `node scripts/dev/translate-common-config.mjs hub <舊檔> <新共通檔>` 預演並確認目的地，再加 `--write` 轉譯。若目的檔已存在，修改前會保留唯一命名的 `.legacy-backup.<識別>`；重試相同的轉譯不重複寫入。正常執行期不再讀舊格式。
 
 ### 清理快取
 

@@ -20,6 +20,8 @@ import { packAndSyncProbeEntry } from "../../scripts/release/pack-entry.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "../..");
+const isolatedConfigRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'security-config-'));
+test.after(() => fs.rmSync(isolatedConfigRoot, { recursive: true, force: true }));
 
 function makeTempDir(prefix) {
   const base = fs.realpathSync(os.tmpdir());
@@ -42,7 +44,7 @@ function makeIo() {
     },
   });
   return {
-    io: { stdin: { isTTY: false }, stdout, stderr, env: process.env },
+    io: { stdin: { isTTY: false }, stdout, stderr, env: { ...process.env, LOCALAPPDATA: isolatedConfigRoot, HOME: isolatedConfigRoot } },
     getOut: () => out,
     getErr: () => err,
   };

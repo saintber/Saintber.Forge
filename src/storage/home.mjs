@@ -25,7 +25,6 @@ export function resolveHubHome({ homeArg, env = process.env, platform = process.
   const normalized = fs.existsSync(raw) ? fs.realpathSync(raw) : raw;
   return {
     root: normalized,
-    configFile: path.join(normalized, "config.json"),
     trustDir: path.join(normalized, "trust"),
     receiptsFile: path.join(normalized, "trust", "receipts.json"),
     cacheDir: path.join(normalized, "cache"),

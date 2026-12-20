@@ -32,6 +32,7 @@ test("Platform: Hub handles spaces & Traditional Chinese paths and ignores fake 
         shell: false,
         cwd: unicodeCwd,
         encoding: "utf8",
+        env: { ...process.env, LOCALAPPDATA: tmp, HOME: tmp },
       },
     );
     assert.equal(res.status, 0);

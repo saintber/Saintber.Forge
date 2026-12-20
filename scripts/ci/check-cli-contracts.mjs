@@ -10,7 +10,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "../..");
 
 function main() {
-  // 1. 檢查 6 份 schema 均存在且為嚴格合法 JSON
+  // 1. 檢查必要 schema 均存在且為嚴格合法 JSON
   const requiredSchemas = [
     "catalog.schema.json",
     "saintber.project.schema.json",
@@ -18,6 +18,7 @@ function main() {
     "tool-status.schema.json",
     "hub-output.schema.json",
     "hub-config.schema.json",
+    "common-config.schema.json",
   ];
   for (const name of requiredSchemas) {
     const file = path.join(REPO_ROOT, "schemas", name);

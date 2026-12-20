@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://saintber.invalid/schemas/v1/common-config.schema.json",
+  "title": "Saintber Global Config v1",
+  "type": "object",
+  "required": ["schemaVersion", "tools"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "tools": {
+      "type": "object",
+      "propertyNames": { "maxLength": 64, "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+      "additionalProperties": { "type": "object" }
+    }
+  }
+}

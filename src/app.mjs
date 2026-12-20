@@ -98,7 +98,10 @@ export async function runHubApp(
       homeArg: parsed.globals.home,
       env: io.env || process.env,
     });
-    const configStore = createConfigStore(home.configFile);
+    const configStore = createConfigStore({ env: io.env || process.env });
+    if (parsed.kind === "hub" && parsed.command === "config") {
+      return runConfigCommand({ parsed, configStore, io });
+    }
     const hubConfig = configStore.read();
     const consentStore = createConsentStore(home.receiptsFile);
     const devWorkspace = parsed.globals.devWorkspace;
@@ -131,8 +134,6 @@ export async function runHubApp(
         return runInfoCommand({ parsed, home, devWorkspace, io });
       case "which":
         return runWhichCommand({ parsed, home, hubConfig, devWorkspace, io });
-      case "config":
-        return runConfigCommand({ parsed, configStore, io });
       case "status":
         return await runStatusCommand({
           parsed,

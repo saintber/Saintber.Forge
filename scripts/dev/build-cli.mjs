@@ -56,6 +56,8 @@ function collectPublishFiles(repoRoot, filesPatterns) {
 }
 
 export function runBuildCli({ repoRoot = REPO_ROOT } = {}) {
+  const vendor = spawnSync(process.execPath, [path.join(repoRoot, "scripts/dev/sync-common-config.mjs"), "--check"], { encoding: "utf8" });
+  if (vendor.status !== 0) throw new Error(`Shared vendor 驗證失敗：${vendor.stderr}`);
   // 1. 先打包 probe tgz 放入 assets/ 並同步更新 catalog/index.json 的真實 SHA-256
   const packInfo = packAndSyncProbeEntry({ repoRoot });
 

@@ -9,7 +9,8 @@ import {
   readMarkerState,
   resolveDataDir,
 } from "./state.mjs";
-import { readProbeConfig, validateConfigEntry, writeProbeConfig } from "./config.mjs";
+import { readProbeConfig, runProbeConfig, validateConfigEntry, writeProbeConfig } from "./config.mjs";
+import { parseConfigArgs } from "./vendor/common-config/cli.mjs";
 import {
   buildProbePlan,
   computePreconditionsDigest,
@@ -43,7 +44,7 @@ export function formatProbeHelp() {
     "  configure                    互動式設定 label",
     "  run [ping|echo ...]          無參數等價 ping，或執行 ping / echo",
     "  status [--json]              查詢安裝狀態（支援 statusJson: 1）",
-    "  config get|set|list [...]    管理 probe 設定（僅支援 label）",
+    "  config [--global|-g|--file <path>] <get|set|list|remove|path|show|link|unlink> [--source base|secret]    管理 probe 設定",
     "  doctor                       唯讀診斷自身環境、設定與 marker",
     "  uninstall [--yes]            移除未修改的 marker（保留設定與其他檔案）",
     "",
@@ -409,74 +410,32 @@ export async function dispatchProbe(argv, io = { stdin: process.stdin, stdout: p
   }
 
   if (command === "config") {
-    let sub;
     try {
-      sub = parseSubOptions(args, new Set(["--data-dir"]), new Set(["--json"]));
-      if (sub.opts["--data-dir"]) {
-        dataDir = resolveDataDir({ dataDirArg: sub.opts["--data-dir"], env: io.env });
+      // Preserve the legacy --data-dir flag as a state-only option.
+      const configArgs = [];
+      for (let i = 0; i < args.length; i++) {
+        if (args[i] === "--data-dir") {
+          if (!args[i + 1]) throw Object.assign(new Error("--data-dir 需要路徑"), { exitCode: 2 });
+          resolveDataDir({ dataDirArg: args[++i], env: io.env });
+        } else configArgs.push(args[i]);
       }
-    } catch (err) {
-      io.stderr.write(`probe: ${err.message}\n`);
-      return err.exitCode ?? 2;
-    }
-    const [action, key, value] = sub.positionals;
-    if (action === "get") {
-      if (!key) {
-        io.stderr.write("probe: config get 需要 key\n");
-        return 2;
-      }
-      const check = validateConfigEntry(key, "");
-      if (!check.ok) {
-        io.stderr.write(`probe: ${check.error}\n`);
-        return 2;
-      }
-      const readRes = readProbeConfig(dataDir);
-      if (!readRes.ok) {
-        io.stderr.write(`probe: ${readRes.error}\n`);
-        return 1;
-      }
-      if (readRes.config[key] === undefined) {
-        io.stderr.write(`probe: 設定鍵未設定：${key}\n`);
-        return 1;
-      }
-      io.stdout.write(`${readRes.config[key]}\n`);
-      return 0;
-    }
-    if (action === "set") {
-      if (!key || value === undefined) {
-        io.stderr.write("probe: config set 需要 key 與 value\n");
-        return 2;
-      }
-      const check = validateConfigEntry(key, value);
-      if (!check.ok) {
-        io.stderr.write(`probe: ${check.error}\n`);
-        return 2;
-      }
-      const readRes = readProbeConfig(dataDir);
-      const current = readRes.ok ? readRes.config : { schemaVersion: 1 };
-      current[key] = value;
-      writeProbeConfig(dataDir, current);
-      io.stdout.write(`${key}=${value}\n`);
-      return 0;
-    }
-    if (action === "list") {
-      const readRes = readProbeConfig(dataDir);
-      if (!readRes.ok) {
-        io.stderr.write(`probe: ${readRes.error}\n`);
-        return 1;
-      }
-      const { schemaVersion: _v, ...rest } = readRes.config;
-      if (sub.opts["--json"]) {
-        io.stdout.write(`${JSON.stringify(rest)}\n`);
+      const parsed = parseConfigArgs(configArgs);
+      if (parsed.action === "help") {
+        io.stdout.write("probe config [--global|-g|--file <path>] <get|set|remove|list|show|path|link|unlink> [--source base|secret]\n");
         return 0;
       }
-      for (const [k, v] of Object.entries(rest)) {
-        io.stdout.write(`${k}=${v}\n`);
+      const result = runProbeConfig(parsed, io.env);
+      if (parsed.json) io.stdout.write(JSON.stringify(result) + "\n");
+      else if (parsed.action === "get" && (typeof result.value !== "object" || result.value === null)) {
+        io.stdout.write(String(result.value) + "\n");
+        for (const warning of result.warnings ?? []) io.stderr.write(`${warning}\n`);
       }
+      else io.stdout.write(JSON.stringify(result, null, 2) + "\n");
       return 0;
+    } catch (err) {
+      io.stderr.write("probe: " + err.message + "\n");
+      return err.exitCode ?? (err.code === "CONFIG_INVALID_TARGET" ? 2 : 1);
     }
-    io.stderr.write("probe: config 僅支援 get / set / list\n");
-    return 2;
   }
 
   if (command === "configure") {
@@ -509,8 +468,9 @@ export async function dispatchProbe(argv, io = { stdin: process.stdin, stdout: p
         io.stderr.write("probe: 已取消，未寫入設定\n");
         return 4;
       }
-      writeProbeConfig(dataDir, { label });
-      io.stdout.write(`已設定 label=${label}\n`);
+      try { writeProbeConfig(io.env, { label }); }
+      catch (err) { io.stderr.write(`probe: ${err.message}\n`); return 1; }
+      io.stdout.write("已設定 label\n");
       return 0;
     } finally {
       rl.close();
@@ -530,7 +490,7 @@ export async function dispatchProbe(argv, io = { stdin: process.stdin, stdout: p
     }
     const nodeMajor = Number(process.versions.node.split(".")[0]);
     const markerState = readMarkerState(dataDir);
-    const configState = readProbeConfig(dataDir);
+    const configState = readProbeConfig(io.env);
     const report = {
       toolId: "probe",
       version: PROBE_VERSION,

@@ -17,6 +17,13 @@ const WHITELIST_PATHS = [
   "src/config.mjs",
   "src/plan.mjs",
   "src/state.mjs",
+  "src/vendor/common-config/index.mjs",
+  "src/vendor/common-config/cli.mjs",
+  "src/vendor/common-config/package.json",
+  "src/vendor/common-config/README.md",
+  "src/vendor/common-config/CHANGELOG.md",
+  "src/vendor/common-config/LICENSE",
+  "src/vendor/common-config/manifest.json",
 ];
 
 function writeOctal(buf, offset, length, value) {

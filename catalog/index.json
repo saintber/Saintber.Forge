@@ -27,7 +27,7 @@
           "source": {
             "type": "bundled",
             "asset": "assets/probe-entry-0.1.0.tgz",
-            "integrity": "sha256-XMTafSU8FxpKYPc1Fkaw0MzMsWsPqZ3PlpwPTu4W62g=",
+            "integrity": "sha256-1tz/u0Cnz/LW9lXGP/ZEuMuro0uBdszrI/wedHy4iyU=",
             "manifestPath": "saintber.project.json"
           }
         }

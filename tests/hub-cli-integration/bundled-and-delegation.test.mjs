@@ -17,13 +17,17 @@ function makeTempDir(prefix) {
 }
 
 function runHub(args, { env = {}, cwd = REPO_ROOT } = {}) {
+  const homeIndex = args.indexOf('--home');
+  const configRoot = homeIndex >= 0 ? path.dirname(args[homeIndex + 1]) : isolatedConfigRoot;
   return spawnSync(process.execPath, [HUB_CLI, ...args], {
     shell: false,
     cwd,
     encoding: "utf8",
-    env: { ...process.env, ...env },
+    env: { ...process.env, LOCALAPPDATA: configRoot, HOME: configRoot, ...env },
   });
 }
+const isolatedConfigRoot = makeTempDir('hub-config-isolation-');
+test.after(() => fs.rmSync(isolatedConfigRoot, { recursive: true, force: true }));
 
 test("A02: unsupported Node major fails before any writes with exit code 3", () => {
   const tmp = makeTempDir("hub-node-gate-");

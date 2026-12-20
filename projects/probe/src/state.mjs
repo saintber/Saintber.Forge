@@ -46,9 +46,6 @@ export function markerPath(dataDir) {
   return path.join(dataDir, "marker.json");
 }
 
-export function configPath(dataDir) {
-  return path.join(dataDir, "config.json");
-}
 
 export function atomicWriteJson(filePath, data) {
   const dir = path.dirname(filePath);

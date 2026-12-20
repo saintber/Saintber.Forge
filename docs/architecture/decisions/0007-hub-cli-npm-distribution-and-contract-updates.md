@@ -1,6 +1,7 @@
 # ADR-0007：Hub CLI 首版 npm 發行通路、雙 bin 與呼叫契約修訂
 
 - 狀態：Accepted
+- 設定位置決策於 2026-12-20 由 [ADR-0008](0008-common-config-scope-and-location.md) 局部取代；其餘決策維持 Accepted。
 - 日期：2026-12-18
 - 核准者：`saintber`（使用者於 2026-12-18 正式拍板 C1–C8 與方案 A）
 - 關聯：

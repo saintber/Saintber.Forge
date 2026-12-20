@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 
 const suites = [
+  { name: "common-config", args: ["--test", "packages/common-config/test/*.test.mjs"] },
   { name: "hub-cli-unit", args: ["--test", "tests/hub-cli-unit/*.test.mjs"] },
   { name: "probe-unit", args: ["--test", "projects/probe/tests/probe-unit/*.test.mjs"] },
 ];

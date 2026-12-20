@@ -44,6 +44,8 @@ sai uninstall probe
 
 # Hub 自身設定與快取管理（與工具自身設定完全隔離）
 sai config list
+sai config --global set network.timeoutMs 60000
+sai probe config --global set label example
 sai cache clean
 ```
 

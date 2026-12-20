@@ -2,8 +2,8 @@
 capability: hub-cli
 owner: hub
 status: active
-last-adopted: hub-cli-design
-evidence-note: 依 POL-SPEC-001 R9a 手動採納（流程 A，直接開發）；證據等級逐條標示；Gate B 人工實機驗證尚未完成，Linux 未實機驗證，尚未發布至 npm registry
+last-adopted: common-config
+evidence-note: 依 POL-SPEC-001 R9a 手動採納（流程 A，直接開發）；common-config 的 Windows Node 24 與 Probe TTY 驗證通過；原 Hub CLI 其他實機與 Linux 驗證限制仍逐條標示，尚未發布至 npm registry
 ---
 
 # Hub CLI（`saintber` / `sai`）與範例工具 `probe`
@@ -44,11 +44,11 @@ Hub CLI 是 Saintber 工具集的薄型統一入口：查 catalog、取得並驗
 **REQ-HC-010 狀態查詢。** `status <tool> [args]`（無 `--json`）在入口已驗證且已同意時原樣委派。無工具名彙整、`--json status [<tool>]`、`list --installed` 只對已快取、已同意且宣告 `capabilities.statusJson: 1` 的工具擷取 `status --json`（上限 1 MiB，預設逾時 5 秒）。其他情況一律 `unknown` 附原因，不下載、不改判 `not-installed`。彙整報告成功產出即回 0。`--json` 模式不接受額外工具參數。
 - 證據：未快取時 `unknown` 且不下載、單工具 `--json` **A**；多工具彙整、逾時與格式錯誤 **S**
 
-**REQ-HC-011 Hub 設定。** `config get|set|list|remove|path|show` 只管 Hub 自身設定，不讀寫工具設定。鍵：`network.timeoutMs`（1000–120000，預設 30000）、`status.timeoutMs`（100–60000，預設 5000）、`output.color`（`auto`｜`never`）、`runtimePaths.node`／`npmCli`／`git`（已存在的絕對檔案路徑）；`schemaVersion` 唯讀。未知鍵或 `get` 未設定的鍵回 2。
-- 證據：設定隔離與未知鍵 **A**；其餘 **S**
+**REQ-HC-011 Hub 設定。** `sai config get|set|list|remove|path|show|link|unlink` 只管理 Hub 自身，保留 R11 委派邊界並使用 [common-config](../common-config/spec.md) 的共通讀寫契約。預設或 `--global`／`-g` 選 global 的 `tools.hub`，`--file <path>` 明示 project 基底；兩者互斥。get/list/show 預設讀完整有效值，含 Secret，`--source base|secret` 讀原始來源；`show --resolved` 等同有效查詢。編輯預設基底，可明示 Secret 層。未知鍵或 get 未設定回 2；list/show 不注入業務預設。領域鍵維持 `network.timeoutMs`（1000–120000，執行預設 30000）、`status.timeoutMs`（100–60000，執行預設 5000）、`output.color`（`auto`｜`never`）、`runtimePaths.node`／`npmCli`／`git`（已存在的絕對檔案路徑）；`schemaVersion` 唯讀。
+- 證據：設定隔離、global/project、完整與原始查詢、缺省值、來源更新、舊鍵回歸 **A**（[common-config verification](../../proposals/common-config/verification.md)）；各領域欄位邊界 **S**。
 
-**REQ-HC-012 Hub home。** 順序：`--home` ＞ `SAINTBER_HOME` ＞ Windows `%LOCALAPPDATA%\saintber`、POSIX `~/.saintber`。
-- 證據：`--home` **A**；其餘 **S**
+**REQ-HC-012 Hub home。** 執行期位置順序維持 `--home` ＞ `SAINTBER_HOME` ＞ Windows `%LOCALAPPDATA%\saintber`、POSIX `~/.saintber`。global 組態與 Secret 的固定位置由 [common-config](../common-config/spec.md) 的 REQ-CC-001／003 定義，不受 Hub home override 影響。
+- 證據：`--home` 與固定組態位置隔離 **A**（[common-config verification](../../proposals/common-config/verification.md)）；其他順序與 POSIX **S**。
 
 **REQ-HC-013 診斷。** `doctor` 檢查 Node 版本、Hub home、catalog、自身檔案清單、可信 `npm-cli.js`、快取完整性；全部通過回 0，否則回 1。不執行任何工具。
 - 證據：**S**
@@ -89,7 +89,7 @@ Hub CLI 是 Saintber 工具集的薄型統一入口：查 catalog、取得並驗
 
 ### 範例工具 `probe`
 
-`probe` 是 `kind=sample`、`origin=first-party`、`bundled` 來源的官方範例，程式在 `projects/probe/`，不 import Hub 程式。資料目錄：`--data-dir` ＞ `PROBE_HOME` ＞ `%LOCALAPPDATA%\saintber-probe`／`~/.saintber-probe`。直接呼叫與經 Hub 委派共用同一份狀態。
+`probe` 是 `kind=sample`、`origin=first-party`、`bundled` 來源的官方範例，程式在 `projects/probe/`，不 import Hub 程式；組態使用版本化 Shared 公開入口。執行期資料目錄：`--data-dir` ＞ `PROBE_HOME` ＞ `%LOCALAPPDATA%\saintber-probe`／`~/.saintber-probe`。直接呼叫與經 Hub 委派共用同一份狀態。
 
 **REQ-PB-001 診斷命令。** `ping` 輸出 `pong`；`echo` 輸出剩餘參數的 JSON 陣列；`exit <0-255>` 以該值結束，非法值回 2；`run` 無參數等同 `ping`，只接受 `ping`／`echo`。
 - 證據：**A**
@@ -97,11 +97,12 @@ Hub CLI 是 Saintber 工具集的薄型統一入口：查 catalog、取得並驗
 **REQ-PB-002 生命週期。** `install`／`update` 寫入附 checksum 的 marker，已安裝時 `install` 為 no-op；`update` 未安裝回 1。非互動且無 `--yes` 回 4。`--plan [--json]` 不寫入；`--apply-plan <絕對路徑> --approve-plan <digest>` 驗證摘要、期限（10 分鐘）與前提後套用，含系統步驟時另需 `--approve-system-plan`（`probe` 本身沒有系統步驟）。`uninstall` 只移除未被改寫的 marker，保留設定。
 - 證據：**A**
 
-**REQ-PB-003 狀態、設定與診斷。** `status [--json]` 回報 `installed`／`not-installed`／`unknown`。`config get|set|list` 只支援 `label`（上限 256 字元）。`configure` 需 TTY，否則回 4。`doctor` 唯讀檢查。
-- 證據：狀態與設定 **A**；`configure` 互動 **—**；`doctor` **S**
+**REQ-PB-003 狀態、設定與診斷。** `status [--json]` 回報 `installed`／`not-installed`／`unknown`。Probe 自身 `config get|set|list|remove|path|show|link|unlink` 依 [common-config](../common-config/spec.md) 管理組態，預設或 `--global`／`-g` 選 `tools.probe`，`--file <path>` 選 project，與 `--data-dir` 的 marker 狀態及 Hub 設定分離。領域欄位 `label` 為字串、上限 256 字元，舊鍵 set 超長或 get 未設定回 2。`configure` 使用共通組態基底寫入且需 TTY，否則回 4。`doctor` 唯讀檢查含組態。直接呼叫及透過 Hub 原樣委派使用相同實作。
+- 證據：狀態、設定、獨立/委派、label 與 marker 分離、TTY `configure` 實機、doctor **A**（[common-config verification](../../proposals/common-config/verification.md)）。
 
 ## Change Log
 
 | Date | Change | Requirements | Summary | Archive |
 |---|---|---|---|---|
 | 2026-12-18 | hub-cli-design | ADDED REQ-HC-001–007、010–015、020–025、030–031；REQ-PB-001–003 | 首次採納 Hub CLI 與 `probe` 現行行為 | [`docs/proposals/hub-cli/design.md`](../../proposals/hub-cli/design.md) |
+| 2026-12-20 | common-config（流程 A，R9a） | MODIFIED REQ-HC-011、REQ-HC-012、REQ-PB-003 | Hub/Probe 各自整合共通組態，固定位置與狀態分離；保留 R11 | `docs/proposals/common-config/design.md` |

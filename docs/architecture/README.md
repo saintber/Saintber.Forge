@@ -6,7 +6,7 @@
 
 | 文件 | 狀態 |
 |---|---|
-| [`overview.md`](overview.md) | **已撰寫**：目前 repo 的結構與已完成的搬遷。**只缺 CLI 章節**，因為 saintber CLI 尚未實作 |
+| [`overview.md`](overview.md) | **已撰寫**：目前 repo 的結構、Hub CLI 與共通組態能力概觀 |
 | `data-flow.md`、`deployment.md`、`cli-routing.md`、`tool-entrypoints.md` | 尚未撰寫；隨 CLI 實作後建立，**只寫已經實作的現況** |
 
 在這些文件完成之前，**尚未實作部分的設計**在採納時的設計快照中，**它不是現況**：
@@ -20,6 +20,7 @@
 | 探索稿轉為 change 的轉換紀錄、建立設計稿的技能 | [`decisions/0004-exploration-conversion-tracking.md`](decisions/0004-exploration-conversion-tracking.md)（使用者於 2026-10-13 核准） |
 | 提案目錄移到 `docs/proposals/` 與六階段開發流程 | [`decisions/0005-proposals-location-and-development-process.md`](decisions/0005-proposals-location-and-development-process.md)（使用者於 2026-10-14 核准） |
 | Hub CLI 首版 npm 發行通路、雙 bin 與呼叫契約修訂 | [`decisions/0007-hub-cli-npm-distribution-and-contract-updates.md`](decisions/0007-hub-cli-npm-distribution-and-contract-updates.md)（使用者於 2026-12-18 拍板 C1–C8 與方案 A） |
+| 共通組態的跨專案範圍與固定位置 | [`decisions/0008-common-config-scope-and-location.md`](decisions/0008-common-config-scope-and-location.md)（2026-12-19 使用者裁決，2026-12-20 採納） |
 | 設計提案（需求分析、方案探索、直接開發的設計、Tool 方向） | `../proposals/`，見 [`docs/proposals/README.md`](../proposals/README.md)（在 `docs/` 下與本目錄同層，**不在** `architecture/` 底下；草稿，**不是**現況、Policy 或有效規格。位置依 [ADR-0005](decisions/0005-proposals-location-and-development-process.md)） |
 
 ## 規則（憲章原則 VI）
