@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { collectReleaseFiles } from "../release/release-files.mjs";
 import { packAndSyncProbeEntry } from "../release/pack-entry.mjs";
 import { loadEmbeddedCatalog } from "../../src/catalog/load.mjs";
 import { computeSha256Hex, verifyBufferIntegrity } from "../../src/security/integrity.mjs";
@@ -21,38 +22,6 @@ function listMjsFiles(dir, out = []) {
     }
   }
   return out;
-}
-
-function collectPublishFiles(repoRoot, filesPatterns) {
-  const collected = new Set();
-
-  function addRecursive(absPath, relPosix) {
-    if (!fs.existsSync(absPath)) return;
-    const st = fs.lstatSync(absPath);
-    if (st.isSymbolicLink()) return;
-    if (st.isDirectory()) {
-      for (const child of fs.readdirSync(absPath)) {
-        addRecursive(path.join(absPath, child), `${relPosix}/${child}`);
-      }
-      return;
-    }
-    if (st.isFile() && relPosix !== SELF_FILES_REL_PATH) {
-      collected.add(relPosix);
-    }
-  }
-
-  // package.json 總是會被 npm 打包
-  collected.add("package.json");
-
-  for (const rawPattern of filesPatterns) {
-    const clean = rawPattern.replace(/\/+$/, "");
-    const abs = path.join(repoRoot, ...clean.split("/"));
-    if (fs.existsSync(abs)) {
-      addRecursive(abs, clean);
-    }
-  }
-
-  return Array.from(collected).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 }
 
 export function runBuildCli({ repoRoot = REPO_ROOT } = {}) {
@@ -101,10 +70,15 @@ export function runBuildCli({ repoRoot = REPO_ROOT } = {}) {
 
   // 5. 產生 manifest/self-files.json（涵蓋 package.json + files 白名單內所有檔案，含 assets/probe-entry-*.tgz，排除自身）
   const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, "package.json"), "utf8"));
-  const relFiles = collectPublishFiles(repoRoot, pkg.files || []);
+  const bundledAssets = new Set(catalog.tools.flatMap(tool => Object.values(tool.versions)
+    .filter(spec => spec.source?.type === "bundled").map(spec => spec.source.asset)));
+  const relFiles = collectReleaseFiles(repoRoot, pkg.files || [], bundledAssets);
   const fileEntries = relFiles.map((relPath) => {
     const abs = path.join(repoRoot, ...relPath.split("/"));
     const buf = fs.readFileSync(abs);
+    if (!relPath.endsWith(".tgz") && buf.includes(Buffer.from("\r\n"))) {
+      throw new Error(`Release text must use LF: ${relPath}`);
+    }
     return {
       path: relPath,
       sha256: computeSha256Hex(buf),
