@@ -120,7 +120,7 @@ test("probe standalone copy can pack and run outside parent repo (A14)", () => {
     fs.cpSync(PROBE_ROOT, copyDir, { recursive: true });
     const packed = packProbeEntry({
       probeRoot: copyDir,
-      outFile: path.join(tmp, "probe-entry-0.1.0.tgz"),
+      outFile: path.join(tmp, "probe-entry-0.2.0.tgz"),
     });
     assert.ok(fs.existsSync(packed.outFile));
     assert.match(packed.integrity, /^sha256-[A-Za-z0-9+/]{43}=$/);

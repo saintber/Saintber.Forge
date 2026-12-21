@@ -1,6 +1,6 @@
 # Changelog
 
-## 未發行
+## 0.2.0
 
 - 以版本化共通組態套件管理 Probe global/project 及可選 Secret，設定與執行期 marker 路徑分離。
 

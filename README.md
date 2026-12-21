@@ -2,9 +2,9 @@
 
 一個**工具集的入口專案**：用 `saintber`（短名 `sai`）命令發現、驗證、安裝、設定與啟動各種獨立工具。各工具的初期開發也在這個 repo 進行，規模變大後會遷到獨立專案，但仍然可以透過 `saintber` 取得。
 
-> ## 目前狀態：Hub CLI（`saintber` / `sai`）與官方範例工具 `probe` 首版已實作
+> ## 目前狀態：Hub CLI（`saintber` / `sai`）與官方範例工具 `probe` v0.2.0
 >
-> - 共用安裝入口 **Hub CLI（`saintber` / `sai`，v0.1.0）** 與官方範例診斷工具 **`probe`** 已完成首版實作與自動化驗證（需 **Node.js 24.x**，零第三方 runtime 依賴）。
+> - 共用安裝入口 **Hub CLI（`saintber` / `sai`，v0.2.0）** 與官方範例診斷工具 **`probe`** 已整合共通組態管理（需 **Node.js 24.x**，零第三方 runtime 依賴）。
 > - 舊 .NET 內容已搬到 `forge-explorer`，Hub 的基本目錄、治理與文件位置已建立；遷移基準見 [遷移狀態](docs/migration-status.md)。
 > - 依需求性質選擇開發流程：直接開發、Spec Kit 單次功能、完整 Tool 方向，見 [開發流程：三種顆粒度](docs/developer-guide/development-workflows.md)。
 
@@ -49,6 +49,10 @@ sai probe config --global set label example
 sai cache clean
 ```
 
+## v0.2.0 組態變更
+
+Hub 與 Probe 共用 common-config 格式，各自管理 tools.hub 與 tools.probe。可使用全域或明示專案設定檔，並連結選用的 Secret 設定。舊版平面組態與新版格式不相容，升級前請備份，依操作手冊執行轉譯。有效值查詢可能顯示 Secret，分享輸出前請確認內容。
+
 ## 使用手冊
 
 完整安裝、旗標作用域、第三方來源精確同意機制、系統相依雙重授權與疑難排解，見 [**Hub CLI 操作手冊**](docs/user-guide/hub-cli.md) 與 [`docs/user-guide/`](docs/user-guide/README.md)。
@@ -74,7 +78,7 @@ sai cache clean
 | `src/`、`tests/` | Hub CLI（`saintber` / `sai`）原始碼與單元／整合／平台測試 |
 | `catalog/`、`schemas/`、`assets/`、`manifest/` | 內嵌 catalog、JSON Schema v1、內附工具入口包與建置期 `self-files.json` |
 | `projects/<id>/` | 各工具自己的程式、文件、治理與測試 |
-| `packages/` | 版本化 Shared 的位置，目前沒有套件 |
+| `packages/` | 版本化 Shared 的位置，目前包含 private 的 common-config |
 | `scripts/{bootstrap,dev,ci,release}/` | 開發建置、CI 契約／測試與發佈打包驗證腳本 |
 | `tooling/speckit/`、`tooling/skills/`、`tooling/scaffold/`、[`tooling/herdr/`](tooling/herdr/README.md) | 開發工具、repo 自製 skill 正本、Tool 靜態範本與 Herdr pane 輔助腳本 |
 | `docs/`、`specs/`、`archive/changes/` | Hub 文件、候選工作包與歷史；Tool 在自己目錄有相同邊界 |

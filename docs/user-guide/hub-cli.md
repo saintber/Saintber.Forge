@@ -3,7 +3,7 @@
 `saintber`（短名 `sai`）是 Saintber 工具集的共用入口：找工具、取得並驗證入口、把命令原樣交給工具。行為正本見[有效規格](../specifications/hub-cli/spec.md)。
 
 > [!NOTE]
-> 目前版本 `0.1.0`，**尚未發布到 npm**，只在 Windows 驗證過（Linux 未實機驗證）。catalog 目前只有範例工具 `probe`。
+> 目前版本 `0.2.0`，只在 Windows 驗證過（Linux 未實機驗證）。catalog 目前只有範例工具 `probe`。
 
 ## 安裝
 
@@ -12,23 +12,23 @@
 ```bash
 node --version                 # 必須是 v24.x
 
-npm install -g saintber        # 常駐安裝（發布後可用）
-npx saintber list              # 一次性執行（發布後可用）
+npm install -g saintber        # 常駐安裝
+npx saintber list              # 一次性執行
 ```
 
 安裝後有兩個相同的指令：`saintber` 與 `sai`。一次性執行一律寫完整套件名 `npx saintber`；`sai` 只是別名，npm 上的同名套件與本專案無關。
 
-發布前，可從原始碼安裝（在 repo 根目錄）：
+亦可從原始碼安裝（在 repo 根目錄）：
 
 ```bash
-node scripts/release/pack-hub.mjs                 # 會先 build，產出 dist/saintber-0.1.0.tgz
-npm install -g ./dist/saintber-0.1.0.tgz
+node scripts/release/pack-hub.mjs                 # 會先 build，產出 dist/saintber-0.2.0.tgz
+npm install -g ./dist/saintber-0.2.0.tgz
 ```
 
 ## 3 步驟確認安裝成功
 
 ```bash
-sai --version        # 1. 應顯示 0.1.0
+sai --version        # 1. 應顯示 0.2.0
 sai list --include-samples   # 2. 應看到 probe
 sai probe ping       # 3. 應輸出 pong
 ```
@@ -85,11 +85,16 @@ sai doctor                       # 檢查 Hub 環境；有問題時退出碼 1
 ### Hub 設定
 
 ```bash
-sai config path
-sai config list                  # 同 sai config show
-sai config set network.timeoutMs 60000
-sai config get network.timeoutMs
-sai config remove network.timeoutMs
+sai config -g path
+sai config -g list
+sai config -g set network.timeoutMs 60000
+sai config -g get network.timeoutMs
+sai config -g remove network.timeoutMs
+sai config --file ./project-config.json set output.color never
+sai config --file ./project-config.json link 12345678-1234-4234-8234-123456789abc demo --create
+sai config --file ./project-config.json show --source base
+sai config --file ./project-config.json set network.timeoutMs 60000 --source secret
+sai config --file ./project-config.json unlink
 ```
 
 | 鍵 | 值 | 預設 |
@@ -101,7 +106,9 @@ sai config remove network.timeoutMs
 
 Hub 執行期資料放在 `%LOCALAPPDATA%\saintber`（Linux：`~/.saintber`），可用 `--home` 或 `SAINTBER_HOME` 改位置。跨專案共通組態固定放在同一預設根目錄的 `config.json`，不隨 Hub home 改變；`--global`/`-g` 選擇本工具共通組態，`--file <path>` 選擇明示專案基底，兩者不疊合。若基底具有 `secretsId`、`secretsName`，讀取同根目錄的 `secrets/<GUID>/<工具>.json` 並疊合；`get`、`list`、`show` 預設顯示包括 Secret 在內的完整有效值，`--source base` 或 `--source secret` 只查所選原始層。寫入預設改基底，也可明示 `--source secret`。查詢不建立缺少的共通檔。
 
-舊平面格式需轉譯為 `{"schemaVersion":1,"tools":{"hub":{}}}`，將原 Hub 欄位完整移入 `tools.hub`；Probe 另有 `tools.probe`。請保留原檔備份。一次性轉譯腳本只隨開發 checkout 提供，不包含在發佈套件；可執行 `node scripts/dev/translate-common-config.mjs hub <舊檔> <新共通檔>` 預演並確認目的地，再加 `--write` 轉譯。若目的檔已存在，修改前會保留唯一命名的 `.legacy-backup.<識別>`；重試相同的轉譯不重複寫入。正常執行期不再讀舊格式。
+**注意：** get、list、show 的有效值可能含有 Secret。請避免將輸出寫入公開日誌或分享給他人；可用 show --source base 查詢基底。Windows 全域設定檔為 `%LOCALAPPDATA%\saintber\config.json`。link 使用 GUID 與名稱，--create 可建立對應 Secret；unlink 解除連結。
+
+**不相容變更：** 舊平面格式需轉譯為 `{"schemaVersion":1,"tools":{"hub":{}}}`，將原 Hub 欄位完整移入 `tools.hub`；Probe 另有 `tools.probe`。請保留原檔備份。一次性轉譯腳本只隨開發 checkout 提供，不包含在發佈套件；可執行 `node scripts/dev/translate-common-config.mjs hub <舊檔> <新共通檔>` 預演並確認目的地，再加 `--write` 轉譯。若目的檔已存在，修改前會保留唯一命名的 `.legacy-backup.<識別>`；重試相同的轉譯不重複寫入。正常執行期不再讀舊格式。
 
 ### 清理快取
 
@@ -129,8 +136,10 @@ sai --dry-run self-uninstall
 sai probe ping
 sai probe echo "hello world" --json
 sai probe --help                 # 工具自己的說明
-sai probe config set label demo  # 工具自己的設定
-sai probe config get label
+sai probe config -g set label demo
+sai probe config -g get label
+sai probe config --file ./project-config.json set label project-demo
+sai probe config --file ./project-config.json show --source base
 sai probe configure              # 互動精靈，需要終端機
 ```
 
@@ -200,7 +209,7 @@ sai <工具> install --apply-plan <plan.json 絕對路徑> \
 ## 維護者：發布到 npm
 
 > [!WARNING]
-> 尚未發布過。發布前要先處理：根 `README.md` 仍寫「尚未可用／授權待補」且會進套件；[驗證紀錄](../proposals/hub-cli/verification.md)的未驗證項目。發布後版本號不能重用。
+> 發布前請確認建置、契約與測試驗證紀錄。發布後版本號不能重用。
 
 在 repo 根目錄依序執行，任一步失敗就停止：
 

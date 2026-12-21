@@ -199,7 +199,7 @@ test("A05 & A06: argv fidelity (quotes, spaces, backslash, unicode, --, flags) a
       homeDir2,
       "--offline",
       "--entry-version",
-      "0.1.0",
+      "0.2.0",
       "probe",
       "ping",
     ]);
