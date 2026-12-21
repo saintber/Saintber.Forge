@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { HubError } from "../contracts/output.mjs";
-import { assertAllowedKeys, isPlainObject, parseStrictJson } from "../contracts/schema.mjs";
-import { atomicWriteJsonFile } from "./atomic.mjs";
+import { assertAllowedKeys, isPlainObject } from "../contracts/schema.mjs";
+import { resolveConfig, resolveConfigLocations } from "../vendor/common-config/index.mjs";
 
 export const DEFAULT_HUB_CONFIG = Object.freeze({
   schemaVersion: 1,
@@ -12,7 +12,7 @@ export const DEFAULT_HUB_CONFIG = Object.freeze({
   runtimePaths: {},
 });
 
-const TOP_KEYS = new Set(["schemaVersion", "network", "status", "output", "runtimePaths"]);
+const TOP_KEYS = new Set(["schemaVersion", "network", "status", "output", "runtimePaths", "secretsId", "secretsName"]);
 
 export const ALLOWED_CONFIG_KEYS = new Set([
   "schemaVersion",
@@ -24,7 +24,7 @@ export const ALLOWED_CONFIG_KEYS = new Set([
   "runtimePaths.git",
 ]);
 
-function coerceAndValidateKeyValue(key, rawValue) {
+export function coerceAndValidateKeyValue(key, rawValue) {
   if (!ALLOWED_CONFIG_KEYS.has(key)) {
     throw new HubError("HUB_USAGE", `不支援的 Hub 設定鍵：${key}`);
   }
@@ -56,11 +56,11 @@ function coerceAndValidateKeyValue(key, rawValue) {
       throw new HubError("HUB_USAGE", `${key} 必須為已存在的絕對路徑`);
     }
     if (!fs.existsSync(rawValue)) {
-      throw new HubError("HUB_USAGE", `${key} 指定的路徑不存在：${rawValue}`);
+      throw new HubError("HUB_USAGE", `${key} 指定的路徑不存在`);
     }
     const st = fs.statSync(rawValue);
     if (!st.isFile()) {
-      throw new HubError("HUB_USAGE", `${key} 指定的路徑必須為檔案：${rawValue}`);
+      throw new HubError("HUB_USAGE", `${key} 指定的路徑必須為檔案`);
     }
     return fs.realpathSync(rawValue);
   }
@@ -72,7 +72,7 @@ export function validateHubConfigObject(obj) {
     throw new HubError("HUB_SOURCE_INVALID", "Hub config.json 必須為物件");
   }
   assertAllowedKeys(obj, TOP_KEYS, "hub-config");
-  if (obj.schemaVersion !== 1) {
+  if (obj.schemaVersion !== undefined && obj.schemaVersion !== 1) {
     throw new HubError("HUB_SOURCE_INVALID", "Hub config schemaVersion 必須為 1");
   }
   if (obj.network !== undefined) {
@@ -108,7 +108,7 @@ export function validateHubConfigObject(obj) {
     }
     assertAllowedKeys(obj.runtimePaths, new Set(["node", "npmCli", "git"]), "hub-config.runtimePaths");
     for (const k of ["node", "npmCli", "git"]) {
-      if (obj.runtimePaths[k] !== undefined && (typeof obj.runtimePaths[k] !== "string" || !path.isAbsolute(obj.runtimePaths[k]))) {
+      if (obj.runtimePaths[k] !== undefined && (typeof obj.runtimePaths[k] !== "string" || !path.isAbsolute(obj.runtimePaths[k]) || !fs.existsSync(obj.runtimePaths[k]) || !fs.statSync(obj.runtimePaths[k]).isFile())) {
         throw new HubError("HUB_SOURCE_INVALID", `config.runtimePaths.${k} 必須為絕對路徑`);
       }
     }
@@ -116,18 +116,20 @@ export function validateHubConfigObject(obj) {
   return obj;
 }
 
-export function createConfigStore(configFile) {
-  function readRaw() {
-    if (!fs.existsSync(configFile)) {
-      return { schemaVersion: 1 };
-    }
-    const text = fs.readFileSync(configFile, "utf8");
-    const parsed = parseStrictJson(text, { label: "config.json" });
-    return validateHubConfigObject(parsed);
-  }
+export function hubConfigError(err) {
+  if (err instanceof HubError) return err;
+  const code = err.code === 'CONFIG_INVALID_TARGET' ? 'HUB_USAGE' : err.code === 'CONFIG_BUSY' ? 'HUB_BUSY' : ['CONFIG_IO', 'CONFIG_NOT_FOUND'].includes(err.code) ? 'HUB_IO' : 'HUB_SOURCE_INVALID';
+  return new HubError(code, err.message, { ...err.details, configCode: err.code });
+}
 
+export function createConfigStore({ env = process.env } = {}) {
+  let locations;
+  try { locations = resolveConfigLocations({ env, homedir: process.platform === 'win32' ? env.USERPROFILE : env.HOME }); }
+  catch (err) { throw hubConfigError(err); }
   function read() {
-    const raw = readRaw();
+    let raw;
+    try { raw = resolveConfig({ tool: 'hub', locations, validate: validateHubConfigObject }).value; }
+    catch (err) { throw hubConfigError(err); }
     return {
       schemaVersion: 1,
       network: { timeoutMs: raw.network?.timeoutMs ?? DEFAULT_HUB_CONFIG.network.timeoutMs },
@@ -137,54 +139,5 @@ export function createConfigStore(configFile) {
     };
   }
 
-  function get(key) {
-    if (!ALLOWED_CONFIG_KEYS.has(key)) {
-      throw new HubError("HUB_USAGE", `不支援的 Hub 設定鍵：${key}`);
-    }
-    const cfg = read();
-    if (key === "schemaVersion") return cfg.schemaVersion;
-    const [section, field] = key.split(".");
-    return cfg[section]?.[field];
-  }
-
-  function set(key, rawValue) {
-    const validatedValue = coerceAndValidateKeyValue(key, rawValue);
-    const raw = readRaw();
-    const [section, field] = key.split(".");
-    if (!raw[section]) raw[section] = {};
-    raw[section][field] = validatedValue;
-    atomicWriteJsonFile(configFile, raw);
-    return validatedValue;
-  }
-
-  function remove(key) {
-    if (!ALLOWED_CONFIG_KEYS.has(key)) {
-      throw new HubError("HUB_USAGE", `不支援的 Hub 設定鍵：${key}`);
-    }
-    if (key === "schemaVersion") {
-      throw new HubError("HUB_USAGE", "schemaVersion 為唯讀欄位，不可移除");
-    }
-    const raw = readRaw();
-    const [section, field] = key.split(".");
-    let removed = false;
-    if (raw[section] && Object.prototype.hasOwnProperty.call(raw[section], field)) {
-      delete raw[section][field];
-      if (Object.keys(raw[section]).length === 0) {
-        delete raw[section];
-      }
-      removed = true;
-      atomicWriteJsonFile(configFile, raw);
-    }
-    return removed;
-  }
-
-  return {
-    path: configFile,
-    read,
-    validate: coerceAndValidateKeyValue,
-    get,
-    set,
-    remove,
-    list: read,
-  };
+  return { locations, read };
 }

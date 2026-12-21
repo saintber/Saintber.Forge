@@ -12,6 +12,8 @@ export function packAndSyncProbeEntry({ repoRoot = REPO_ROOT } = {}) {
     fs.readFileSync(path.join(probeRoot, "saintber.project.json"), "utf8"),
   );
   const version = probeManifest.version;
+  const probePackage = JSON.parse(fs.readFileSync(path.join(probeRoot, "package.json"), "utf8"));
+  if (probePackage.version !== version) throw new Error("Probe package and manifest versions differ");
   const assetRel = `assets/probe-entry-${version}.tgz`;
   const assetAbs = path.join(repoRoot, ...assetRel.split("/"));
 

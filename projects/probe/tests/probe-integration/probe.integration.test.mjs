@@ -17,12 +17,16 @@ function makeTempDir(prefix) {
 }
 
 function runProbe(args, { env = {} } = {}) {
+  const index = args.indexOf('--data-dir');
+  const configRoot = index >= 0 ? path.dirname(args[index + 1]) : isolatedConfigRoot;
   return spawnSync(process.execPath, [CLI_PATH, ...args], {
     shell: false,
     encoding: "utf8",
-    env: { ...process.env, ...env },
+    env: { ...process.env, LOCALAPPDATA: configRoot, HOME: configRoot, ...env },
   });
 }
+const isolatedConfigRoot = makeTempDir('probe-config-isolation-');
+test.after(() => fs.rmSync(isolatedConfigRoot, { recursive: true, force: true }));
 
 test("probe lifecycle: status -> install (--plan/--apply-plan) -> config -> update -> uninstall", () => {
   const tmp = makeTempDir("probe-int-");
@@ -97,7 +101,7 @@ test("probe lifecycle: status -> install (--plan/--apply-plan) -> config -> upda
     const un = runProbe(["--data-dir", dataDir, "uninstall", "--yes"]);
     assert.equal(un.status, 0);
     assert.equal(fs.existsSync(path.join(dataDir, "marker.json")), false);
-    assert.equal(fs.existsSync(path.join(dataDir, "config.json")), true);
+    assert.equal(fs.existsSync(path.join(tmp, process.platform === 'win32' ? 'saintber' : '.saintber', "config.json")), true);
     assert.equal(fs.existsSync(stranger), true);
 
     // 10. doctor ok
@@ -116,7 +120,7 @@ test("probe standalone copy can pack and run outside parent repo (A14)", () => {
     fs.cpSync(PROBE_ROOT, copyDir, { recursive: true });
     const packed = packProbeEntry({
       probeRoot: copyDir,
-      outFile: path.join(tmp, "probe-entry-0.1.0.tgz"),
+      outFile: path.join(tmp, "probe-entry-0.2.0.tgz"),
     });
     assert.ok(fs.existsSync(packed.outFile));
     assert.match(packed.integrity, /^sha256-[A-Za-z0-9+/]{43}=$/);

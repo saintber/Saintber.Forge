@@ -1,26 +1,17 @@
+import fs from "node:fs";
 import { packHubTarball } from "./pack-hub.mjs";
-
-const FORBIDDEN_PREFIXES = [
-  ".agents/",
-  ".claude/",
-  ".gemini/",
-  ".specify/",
-  "AGENTS.md",
-  "projects/",
-  "tests/",
-  "docs/",
-  "tooling/",
-];
+import { isReleaseFile } from "./release-files.mjs";
 
 const info = packHubTarball();
-const leaked = (info.files || [])
-  .map((f) => f.path)
-  .filter((p) => FORBIDDEN_PREFIXES.some((bad) => p === bad || p.startsWith(bad)));
+const catalog = JSON.parse(fs.readFileSync(new URL("../../catalog/index.json", import.meta.url), "utf8"));
+const manifest = JSON.parse(fs.readFileSync(new URL("../../manifest/self-files.json", import.meta.url), "utf8"));
+const bundledAssets = new Set(catalog.tools.flatMap(tool => Object.values(tool.versions)
+  .filter(spec => spec.source?.type === "bundled").map(spec => spec.source.asset)));
+const expected = new Set([...manifest.files.map(file => file.path), "manifest/self-files.json"]);
+const leaked = info.files.map(file => file.path)
+  .filter(file => !isReleaseFile(file, bundledAssets) || !expected.delete(file));
 
-if (leaked.length > 0) {
-  throw new Error(`npm pack 白名單外洩禁止檔案：${leaked.join(", ")}`);
+if (leaked.length || expected.size) {
+  throw new Error(`Unexpected packed files: ${leaked.join(", ")}; missing: ${[...expected].join(", ")}`);
 }
-
-process.stdout.write(
-  `verify-release: OK (${info.filename}, ${info.files.length} files, 0 leaked)\n`,
-);
+process.stdout.write(`verify-release: OK (${info.filename}, ${info.files.length} files, 0 leaked)\n`);

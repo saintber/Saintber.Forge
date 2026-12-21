@@ -20,6 +20,8 @@ import { packAndSyncProbeEntry } from "../../scripts/release/pack-entry.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "../..");
+const isolatedConfigRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'security-config-'));
+test.after(() => fs.rmSync(isolatedConfigRoot, { recursive: true, force: true }));
 
 function makeTempDir(prefix) {
   const base = fs.realpathSync(os.tmpdir());
@@ -42,7 +44,7 @@ function makeIo() {
     },
   });
   return {
-    io: { stdin: { isTTY: false }, stdout, stderr, env: process.env },
+    io: { stdin: { isTTY: false }, stdout, stderr, env: { ...process.env, LOCALAPPDATA: isolatedConfigRoot, HOME: isolatedConfigRoot } },
     getOut: () => out,
     getErr: () => err,
   };
@@ -136,8 +138,8 @@ test("A15 negative: tampered bundled asset hash or path escape rejected with exi
   const homeDir = path.join(tmp, "home");
   try {
     fs.mkdirSync(path.join(fakePkgRoot, "assets"), { recursive: true });
-    fs.writeFileSync(path.join(fakePkgRoot, "package.json"), JSON.stringify({ name: "saintber", version: "0.1.0" }));
-    fs.writeFileSync(path.join(fakePkgRoot, "assets", "probe-entry-0.1.0.tgz"), "tampered-bytes");
+    fs.writeFileSync(path.join(fakePkgRoot, "package.json"), JSON.stringify({ name: "saintber", version: "0.2.0" }));
+    fs.writeFileSync(path.join(fakePkgRoot, "assets", "probe-entry-0.2.0.tgz"), "tampered-bytes");
 
     const catalogPath = path.join(tmp, "catalog.json");
     const realCatalog = JSON.parse(
@@ -190,7 +192,7 @@ test("A07 & A08: third-party requires exact tuple consent (--yes cannot bypass),
     const catalogPath = path.join(tmp, "catalog.json");
     fs.writeFileSync(
       catalogPath,
-      JSON.stringify({ schemaVersion: 1, catalogVersion: "0.1.0", tools: [thirdPartyTool] }),
+      JSON.stringify({ schemaVersion: 1, catalogVersion: "0.2.0", tools: [thirdPartyTool] }),
     );
 
     // 1. Even with --yes and --non-interactive, missing --accept-source returns 4 (HUB_CONSENT_REQUIRED)
@@ -666,7 +668,7 @@ test("B2, B3 & dry-run/uninstall/upgrade-active regressions", async () => {
     );
     const infoData = JSON.parse(rInfoJson.getOut()).data;
     assert.equal(infoData.source.type, "bundled");
-    assert.equal(infoData.source.asset, "assets/probe-entry-0.1.0.tgz");
+    assert.equal(infoData.source.asset, "assets/probe-entry-0.2.0.tgz");
     assert.match(infoData.source.integrity, /^sha256-/);
 
     const rInfoHuman = makeIo();
@@ -696,7 +698,7 @@ test("B2, B3 & dry-run/uninstall/upgrade-active regressions", async () => {
     const homeDirUn = path.join(tmp, "home-un");
     const rUn = makeIo();
     const unCode = await runHubApp(
-      ["--home", homeDirUn, "--offline", "--entry-version", "0.1.0", "uninstall", "probe", "--yes"],
+      ["--home", homeDirUn, "--offline", "--entry-version", "0.2.0", "uninstall", "probe", "--yes"],
       { io: rUn.io, hubPackageRoot: REPO_ROOT },
     );
     assert.equal(unCode, 0);

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "0.1.0",
+  "catalogVersion": "0.2.0",
   "tools": [
     {
       "toolId": "probe",
@@ -12,9 +12,9 @@
       "publisher": "saintber",
       "description": "呼叫契約診斷範例",
       "homepage": "https://github.com/saintber/Saintber.Forge",
-      "defaultVersion": "0.1.0",
+      "defaultVersion": "0.2.0",
       "versions": {
-        "0.1.0": {
+        "0.2.0": {
           "invocationVersion": 1,
           "platforms": [
             "win32-x64",
@@ -26,8 +26,8 @@
           },
           "source": {
             "type": "bundled",
-            "asset": "assets/probe-entry-0.1.0.tgz",
-            "integrity": "sha256-XMTafSU8FxpKYPc1Fkaw0MzMsWsPqZ3PlpwPTu4W62g=",
+            "asset": "assets/probe-entry-0.2.0.tgz",
+            "integrity": "sha256-Q6YmgHx3UXa/hUYsyQGVX8Y/+UXFOuChD0RC9qSHbW8=",
             "manifestPath": "saintber.project.json"
           }
         }

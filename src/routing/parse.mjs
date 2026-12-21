@@ -3,6 +3,7 @@ import { HubError } from "../contracts/output.mjs";
 import { SEMVER_RE } from "../contracts/schema.mjs";
 import { HUB_IMPLEMENTED_VERBS, isReservedFirstToken } from "./reserved.mjs";
 import { matchPrefixTrie, matchToolSelector } from "./prefix-trie.mjs";
+import { parseConfigArgs } from "../vendor/common-config/cli.mjs";
 
 const GLOBAL_BOOL_FLAGS = new Set(["--yes", "--non-interactive", "--dry-run", "--json", "--offline"]);
 const GLOBAL_VALUE_FLAGS = new Set(["--accept-source", "--entry-version", "--home", "--dev-workspace"]);
@@ -230,29 +231,11 @@ function parseHubVerb(verb, verbArgs, globals, trie) {
   }
 
   if (verb === "config") {
-    const [action, key, value, ...extra] = verbArgs;
-    if (!action) {
-      return { kind: "hub", command: "config", globals, action: "help" };
-    }
-    if (action === "list" || action === "show" || action === "path") {
-      if (verbArgs.length > 1) {
-        throw new HubError("HUB_USAGE", `config ${action} 不接受額外參數`);
-      }
-      return { kind: "hub", command: "config", globals, action };
-    }
-    if (action === "get" || action === "remove") {
-      if (!key || verbArgs.length > 2) {
-        throw new HubError("HUB_USAGE", `config ${action} 需要單一 KEY 參數`);
-      }
-      return { kind: "hub", command: "config", globals, action, key };
-    }
-    if (action === "set") {
-      if (!key || value === undefined || extra.length > 0) {
-        throw new HubError("HUB_USAGE", "config set 需要 KEY 與 VALUE 兩個參數");
-      }
-      return { kind: "hub", command: "config", globals, action, key, value };
-    }
-    throw new HubError("HUB_USAGE", `config 不支援子命令：${action}`);
+    try {
+      const config = parseConfigArgs(verbArgs);
+      if (config.json || config['dry-run']) throw new HubError("HUB_USAGE", "Hub 全域旗標必須放在 config 前");
+      return { kind: "hub", command: "config", globals, ...config };
+    } catch (err) { throw new HubError("HUB_USAGE", err.message); }
   }
 
   if (verb === "cache") {

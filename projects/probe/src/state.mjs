@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 
-export const PROBE_VERSION = "0.1.0";
+export const PROBE_VERSION = "0.2.0";
 
 export function canonicalJson(value) {
   if (value === null || typeof value !== "object") {
@@ -46,9 +46,6 @@ export function markerPath(dataDir) {
   return path.join(dataDir, "marker.json");
 }
 
-export function configPath(dataDir) {
-  return path.join(dataDir, "config.json");
-}
 
 export function atomicWriteJson(filePath, data) {
   const dir = path.dirname(filePath);

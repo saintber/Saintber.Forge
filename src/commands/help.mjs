@@ -63,7 +63,7 @@ export function runHelpCommand({ parsed, catalog, trie, hubVersion, io }) {
     "  uninstall <tool> [args...]              委派工具 uninstall（保留設定與快取）",
     "  status [<tool> [args...]]               查詢工具安裝狀態（不下載）",
     "  doctor                                  診斷 Hub 環境、catalog 與快取",
-    "  config get|set|list|remove|path|show    管理 Hub 自身設定",
+    "  config [--global|-g|--file <path>] <get|set|list|remove|path|show|link|unlink> [--source base|secret]    管理 Hub 自身設定",
     "  cache clean [<tool>]                    清理 Hub 持有且未使用的入口快取",
     "  self-update [--version V]               透過 npm 全域管理更新 Hub",
     "  self-uninstall                          透過 npm 全域管理移除 Hub（保留 home）",

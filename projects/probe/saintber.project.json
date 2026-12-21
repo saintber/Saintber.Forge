@@ -3,7 +3,7 @@
   "$schema": "https://saintber.invalid/schemas/v1/saintber.project.schema.json",
   "invocationVersion": 1,
   "toolId": "probe",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "commandPrefix": ["probe"],
   "kind": "sample",
   "origin": "first-party",
