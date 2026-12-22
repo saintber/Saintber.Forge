@@ -15,7 +15,7 @@ export function resolveTrustedNpmCli(hubConfig = {}, nodeExecPath = process.exec
       throw new HubError("HUB_UNSUPPORTED", `runtimePaths.npmCli 無效或不存在：${candidate}`);
     }
   } else {
-    const nodeDir = path.dirname(fs.realpathSync(nodeExecPath));
+    const nodeDir = path.dirname(fs.realpathSync.native(nodeExecPath));
     const pathsToTry =
       process.platform === "win32"
         ? [path.join(nodeDir, "node_modules", "npm", "bin", "npm-cli.js")]
@@ -32,7 +32,7 @@ export function resolveTrustedNpmCli(hubConfig = {}, nodeExecPath = process.exec
     }
   }
 
-  const npmCliReal = fs.realpathSync(candidate);
+  const npmCliReal = fs.realpathSync.native(candidate);
   const npmPkgPath = path.resolve(path.dirname(npmCliReal), "..", "package.json");
   if (!fs.existsSync(npmPkgPath)) {
     throw new HubError("HUB_UNSUPPORTED", `npm-cli.js 缺少對應 package.json：${npmPkgPath}`);
@@ -58,7 +58,7 @@ export function resolveTrustedNpmCli(hubConfig = {}, nodeExecPath = process.exec
  * 唯一明確排除項：node_modules/（R11 npm 邊界例外）與 manifest/self-files.json 本身。
  */
 export function verifySelfFilesInventory(packageRoot) {
-  const rootReal = fs.realpathSync(packageRoot);
+  const rootReal = fs.realpathSync.native(packageRoot);
   const manifestAbs = path.join(rootReal, "manifest", "self-files.json");
   if (!fs.existsSync(manifestAbs)) {
     return {
@@ -167,7 +167,7 @@ export function verifyNpmGlobalOwnership({
   nodeExecPath = process.execPath,
   env = process.env,
 }) {
-  const pkgReal = fs.realpathSync(packageRoot);
+  const pkgReal = fs.realpathSync.native(packageRoot);
   if (hubHomeRoot && isPathInsideRoot(pkgReal, path.resolve(hubHomeRoot))) {
     throw new HubError("HUB_SOURCE_INVALID", "Hub home 不可指向 npm 套件根目錄");
   }
@@ -210,7 +210,7 @@ export function verifyNpmGlobalOwnership({
       "偵測到 npm link 符號連結安裝；為避免誤刪開發工作目錄，self-update/self-uninstall 不處理連結安裝",
     );
   }
-  const expectedReal = fs.realpathSync(expectedPkgPath);
+  const expectedReal = fs.realpathSync.native(expectedPkgPath);
   if (expectedReal !== pkgReal) {
     throw new HubError(
       "HUB_UNSUPPORTED",
@@ -218,18 +218,22 @@ export function verifyNpmGlobalOwnership({
     );
   }
 
-  // 驗證雙 bin shim 存在
+  // 驗證雙 bin shim，Windows 另核對 npm cmd-shim 的 Node 入口。
   const binDir = process.platform === "win32" ? globalPrefix : path.join(globalPrefix, "bin");
   const expectedBins =
     process.platform === "win32"
       ? ["saintber.cmd", "sai.cmd"]
       : ["saintber", "sai"];
   for (const binName of expectedBins) {
-    if (!fs.existsSync(path.join(binDir, binName))) {
+    const shimPath = path.join(binDir, binName);
+    if (!fs.existsSync(shimPath)) {
       throw new HubError(
         "HUB_UNSUPPORTED",
-        `npm 全域 bin 缺少必要 shim：${path.join(binDir, binName)}`,
+        `npm 全域 bin 缺少必要 shim：${shimPath}`,
       );
+    }
+    if (process.platform === "win32" && !isExpectedWindowsShim(shimPath, pkgReal)) {
+      throw new HubError("HUB_UNSUPPORTED", `npm 全域 shim 指向非預期 saintber 入口：${shimPath}`);
     }
   }
 
@@ -246,8 +250,24 @@ export function verifyNpmGlobalOwnership({
   return {
     npmCliPath,
     npmVersion,
-    globalPrefix: fs.realpathSync(globalPrefix),
+    globalPrefix: fs.realpathSync.native(globalPrefix),
     packageRoot: pkgReal,
-    nodeExecPath: fs.realpathSync(nodeExecPath),
+    nodeExecPath: fs.realpathSync.native(nodeExecPath),
   };
+}
+
+function isExpectedWindowsShim(shimPath, packageRoot) {
+  try {
+    if (!fs.lstatSync(shimPath).isFile()) return false;
+    const contents = fs.readFileSync(shimPath, "utf8");
+    // npm cmd-shim 最後一行執行 Node，%dp0%（或舊式 %~dp0）代表 shim 所在目錄。
+    // 比對實際呼叫行，避免單純在註解或其他字串中放置正確路徑即可通過。
+    const invocation = contents.trimEnd().split(/\r?\n/).at(-1);
+    const target = invocation.match(/^[ \t]*@?(?:endlocal\s*&\s*goto #_undefined_# 2>nul\s*\|\|\s*title %comspec%\s*&\s*)?(?:"%_prog%"|"?node(?:\.exe)?"?|"%(?:dp0%|~dp0)\\?node\.exe")[ \t]+"%(?:dp0%|~dp0)\\?([^"%]+)"[ \t]+%\*$/i)?.[1];
+    if (!target || !/^node_modules\\saintber\\src\\cli\.mjs$/i.test(target)) return false;
+    return fs.realpathSync.native(path.join(path.dirname(shimPath), target)) ===
+      fs.realpathSync.native(path.join(packageRoot, "src", "cli.mjs"));
+  } catch {
+    return false;
+  }
 }

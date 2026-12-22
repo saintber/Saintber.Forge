@@ -240,8 +240,8 @@
     },
     {
       "path": "src/npm/resolve-owner.mjs",
-      "sha256": "c126fedfa119e6f75fe58647fefdf0005c836c1e632373ccbf0f48b6d181fb3a",
-      "size": 8384
+      "sha256": "c5c92ff33d5a61dd39315d25469338b2b4787cfabee012a18f5a1d1747fefbf2",
+      "size": 9654
     },
     {
       "path": "src/routing/parse.mjs",
